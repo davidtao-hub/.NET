@@ -1,0 +1,97 @@
+﻿using JiDingChanYeYuan.Application.DTOs.ReservationDTO;
+using JiDingChanYeYuan.Application.Services.ReservationService;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace JiDingChanYeYuan.Api.Controllers
+{
+    [Route("[controller]/[action]")]
+    [ApiController]
+    public class ReservationController : ControllerBase
+    {
+
+        /// <summary>
+        /// 预约控制器
+        /// </summary>
+        private readonly IReservationAppService _reservationAppService;
+
+        public ReservationController(IReservationAppService reservationAppService)
+        {
+            _reservationAppService = reservationAppService;
+        }
+
+
+        /// <summary>
+        /// 更新预约信息
+        /// </summary>
+        /// <param name="reservation">预约实体</param>
+        /// <returns>异步任务</returns>
+        [HttpPut]
+        public async Task<IActionResult> UpdateAsync(int Id,CreateReservation reservation)
+        {
+             var result = await _reservationAppService.UpdateAsync(Id,reservation);
+             if (!result)
+             {
+                 return BadRequest("更新预约信息失败");
+             }
+             return Ok();
+        }
+
+        /// <summary>
+        /// 删除预约信息
+        /// </summary>
+        /// <param name="id">预约ID</param>
+        /// <returns>异步任务</returns>
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteAsync(int id)
+        {
+            var result = await _reservationAppService.DeleteAsync(id);
+            if (!result)
+            {
+                return BadRequest("删除预约信息失败");
+            }
+            return Ok();
+        }
+
+        /// <summary>
+        /// 获取预约信息
+        /// </summary>
+        /// <param name="id">预约ID</param>
+        /// <returns>预约实体</returns>
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetAsync(int id)
+        {
+            var reservation = await _reservationAppService.GetByIdAsync(id);
+            return Ok(reservation);
+        }
+
+        /// <summary>
+        /// 获取所有预约信息
+        /// </summary>
+        /// <returns>预约实体列表</returns>
+        [HttpGet]
+        public async Task<IActionResult> GetAllAsync()
+        {
+            var reservations = await _reservationAppService.GetAllAsync();
+            return Ok(reservations);
+        }
+
+        /// <summary>
+        /// 创建预约信息
+        /// </summary>
+        /// <param name="reservation">预约实体</param>
+        /// <returns>异步任务</returns>
+        [HttpPost]
+        public async Task<IActionResult> CreateAsync(CreateReservation reservation)
+        {
+          var result =  await _reservationAppService.AddAsync(reservation);
+            if (!result)
+            {
+                return BadRequest("创建预约信息失败");
+            }
+            return Ok();
+        }
+
+
+    }
+}
