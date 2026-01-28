@@ -38,8 +38,9 @@
         /// </summary>
         /// <param name="role"></param>
         /// <exception cref="Exception"></exception>
-        public Permission(string role)
+        public Permission(int employeeId,string role)
         {
+            EmployeeId = employeeId;
             switch (role)
             {
                 case "管理员":

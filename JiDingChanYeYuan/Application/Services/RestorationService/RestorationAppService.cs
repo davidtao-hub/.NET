@@ -35,7 +35,7 @@ namespace JiDingChanYeYuan.Application.Services.RestorationService
             Employee? employee = null;
             if (dto.EmployeeId > 0)
             {
-                // employee = await _employeeRepository.GetById(dto.EmployeeId);
+                employee = await _employeeRepository.GetById(dto.EmployeeId);
             }
 
             var restoration = new Restoration(
@@ -93,7 +93,7 @@ namespace JiDingChanYeYuan.Application.Services.RestorationService
             Employee? employee = null;
             if (dto.EmployeeId > 0)
             {
-                // employee = await _employeeRepository.GetById(dto.EmployeeId);
+                 employee = await _employeeRepository.GetById(dto.EmployeeId);
             }
             restoration.Update(
                 machines,
