@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace JiDingChanYeYuan.Migrations
 {
     [DbContext(typeof(MyDbContext))]
-    [Migration("20260127062454_update1")]
-    partial class update1
+    [Migration("20260128081701_Initial")]
+    partial class Initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -279,9 +279,6 @@ namespace JiDingChanYeYuan.Migrations
                     b.Property<bool>("HomeAppliancesRetrun")
                         .HasColumnType("tinyint(1)");
 
-                    b.Property<int>("MachineId")
-                        .HasColumnType("int");
-
                     b.Property<bool>("NetworkCableRetrun")
                         .HasColumnType("tinyint(1)");
 
@@ -315,9 +312,22 @@ namespace JiDingChanYeYuan.Migrations
 
                     b.HasIndex("EmployeeId");
 
-                    b.HasIndex("MachineId");
-
                     b.ToTable("Restorations");
+                });
+
+            modelBuilder.Entity("MachineRestoration", b =>
+                {
+                    b.Property<int>("MachinesId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RestorationsId")
+                        .HasColumnType("int");
+
+                    b.HasKey("MachinesId", "RestorationsId");
+
+                    b.HasIndex("RestorationsId");
+
+                    b.ToTable("MachineRestoration");
                 });
 
             modelBuilder.Entity("JiDingChanYeYuan.DoMain.Entities.PartBorrow", b =>
@@ -390,15 +400,22 @@ namespace JiDingChanYeYuan.Migrations
                         .WithMany("Restorations")
                         .HasForeignKey("EmployeeId");
 
-                    b.HasOne("JiDingChanYeYuan.DoMain.Entities.Machine", "Machine")
-                        .WithMany("Restorations")
-                        .HasForeignKey("MachineId")
+                    b.Navigation("Employee");
+                });
+
+            modelBuilder.Entity("MachineRestoration", b =>
+                {
+                    b.HasOne("JiDingChanYeYuan.DoMain.Entities.Machine", null)
+                        .WithMany()
+                        .HasForeignKey("MachinesId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Employee");
-
-                    b.Navigation("Machine");
+                    b.HasOne("JiDingChanYeYuan.DoMain.Entities.Restoration", null)
+                        .WithMany()
+                        .HasForeignKey("RestorationsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("JiDingChanYeYuan.DoMain.Entities.Employee", b =>
@@ -422,8 +439,6 @@ namespace JiDingChanYeYuan.Migrations
                     b.Navigation("PartDamages");
 
                     b.Navigation("Reservations");
-
-                    b.Navigation("Restorations");
                 });
 #pragma warning restore 612, 618
         }

@@ -63,7 +63,7 @@ namespace JiDingChanYeYuan.Application.DTOs.RestorationDTO
          /// <summary>
         /// 外键：关联的机器ID
         /// </summary>
-        public ICollection<int> MachineId { get; set; } = new List<int>();
+        public ICollection<int> MachineId { get; set; }
 
         /// <summary>
         /// 外键：关联的员工ID（使用人，可选）

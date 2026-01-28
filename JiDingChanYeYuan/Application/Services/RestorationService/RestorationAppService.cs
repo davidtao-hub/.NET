@@ -128,9 +128,29 @@ namespace JiDingChanYeYuan.Application.Services.RestorationService
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        public async Task<Restoration> GetById(int id)
+        public async Task<CreateRestoration> GetById(int id)
         {
-            return await _restorationRepository.GetById(id);
+            var restoration = await _restorationRepository.GetById(id);
+            if (restoration == null)
+            {
+                throw new Exception("要获取的复原记录不存在");
+            }
+            return new CreateRestoration
+            {
+                MachineId = restoration.Machines.Select(m => m.Id).ToList(),
+                EmployeeId = restoration.Employee?.Id ?? 0,
+                UserName = restoration.UserName,
+                RestorationDate = restoration.RestorationDate,
+                SoftwareSystemRetrun = restoration.SoftwareSystemRetrun,
+                NozzleRetrun = restoration.NozzleRetrun,
+                NetworkCableRetrun = restoration.NetworkCableRetrun,
+                HomeAppliancesRetrun = restoration.HomeAppliancesRetrun,
+                VoltageStabilizerRetrun = restoration.VoltageStabilizerRetrun,
+                ToolRetrun = restoration.ToolRetrun,
+                DocumentFilling = restoration.DocumentFilling,
+                ProblemsFound = restoration.ProblemsFound,
+                Notes = restoration.Notes
+            };
         }
 
     }

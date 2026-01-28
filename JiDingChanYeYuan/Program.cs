@@ -1,5 +1,6 @@
 using JiDingChanYeYuan.Application.Services.MachineService;
 using JiDingChanYeYuan.Application.Services.ReservationService;
+using JiDingChanYeYuan.Application.Services.RestorationService;
 using JiDingChanYeYuan.Config.ModuleConfig;
 using JiDingChanYeYuan.DoMain.Interface;
 using JiDingChanYeYuan.Infrastructure.Data;
@@ -34,6 +35,8 @@ namespace JiDingChanYeYuan
             builder.Services.AddScoped<IMachineAppService, MachineAppService> ();
             builder.Services.AddScoped<IReservationRepository, ReservationRepository> ();
             builder.Services.AddScoped<IReservationAppService, ReservationAppService> ();
+            builder.Services.AddScoped<IRestorationRepository, RestorationRepository> ();
+            builder.Services.AddScoped<IRestorationAppService, RestorationAppService> ();
 
 
             var app = builder.Build();

@@ -65,7 +65,7 @@ namespace JiDingChanYeYuan.Infrastructure.Repositories
         /// <returns>指定主键ID的复原记录实体</returns>
         public async Task<Restoration> GetById(int id)
         {
-            return await _dbContext.Restorations.FirstOrDefaultAsync(r => r.Id == id) ?? throw new Exception("要获取的复原记录不存在");
+            return await _dbContext.Restorations.Include(r => r.Machines).FirstOrDefaultAsync(r => r.Id == id);
         }
 
         /// <summary>

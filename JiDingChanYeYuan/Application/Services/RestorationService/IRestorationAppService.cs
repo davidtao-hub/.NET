@@ -37,7 +37,7 @@ namespace JiDingChanYeYuan.Application.Services.RestorationService
         /// </summary>
         /// <param name="id">要获取的复原记录的主键ID</param>
         /// <returns>指定主键ID的复原记录实体</returns>
-        Task<Restoration> GetById(int id);
+        Task<CreateRestoration> GetById(int id);
 
     }
 }

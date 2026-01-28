@@ -12,10 +12,6 @@
         /// </summary>
         public int Id { get; set; }
 
-        /// <summary>
-        /// 外键：关联的机器ID
-        /// </summary>
-        public int MachineId { get; set; }
 
         /// <summary>
         /// 外键：关联的员工ID（使用人，可选）
@@ -87,7 +83,7 @@
         /// <summary>
         /// 关联的机器
         /// </summary>
-        public virtual ICollection<Machine> Machine { get; set; }
+        public virtual ICollection<Machine> Machines { get; set; }
 
         /// <summary>
         /// 关联的员工
@@ -131,7 +127,7 @@
                 throw new ArgumentException("使用人姓名请正确填写", nameof(userName));
             }
 
-            Machine = new List<Machine>(machine);
+            Machines = new List<Machine>(machine);
             Employee = employee;
             UserName = userName;
             RestorationDate = restorationDate;
@@ -174,10 +170,10 @@
                 throw new ArgumentException("使用人姓名请正确填写", nameof(userName));
             }
 
-            Machine.Clear();
+            Machines.Clear();
             foreach (var m in machine)
             {
-                Machine.Add(m);
+                Machines.Add(m);
             }
             Employee = employee;
             UserName = userName;

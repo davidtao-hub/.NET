@@ -37,7 +37,7 @@ namespace JiDingChanYeYuan.Api.Controllers
         /// <param name="id">复原ID</param>
         /// <param name="restoration">复原实体</param>
         /// <returns>异步任务</returns>
-        [HttpPut("{id}")]
+        [HttpPut]
         public async Task<IActionResult> UpdateAsync(UpdateRestoration restoration)
         {
             var result = await _restorationAppService.Update(restoration);

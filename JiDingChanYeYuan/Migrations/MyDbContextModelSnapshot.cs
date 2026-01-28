@@ -276,9 +276,6 @@ namespace JiDingChanYeYuan.Migrations
                     b.Property<bool>("HomeAppliancesRetrun")
                         .HasColumnType("tinyint(1)");
 
-                    b.Property<int>("MachineId")
-                        .HasColumnType("int");
-
                     b.Property<bool>("NetworkCableRetrun")
                         .HasColumnType("tinyint(1)");
 
@@ -317,13 +314,13 @@ namespace JiDingChanYeYuan.Migrations
 
             modelBuilder.Entity("MachineRestoration", b =>
                 {
-                    b.Property<int>("MachineId")
+                    b.Property<int>("MachinesId")
                         .HasColumnType("int");
 
                     b.Property<int>("RestorationsId")
                         .HasColumnType("int");
 
-                    b.HasKey("MachineId", "RestorationsId");
+                    b.HasKey("MachinesId", "RestorationsId");
 
                     b.HasIndex("RestorationsId");
 
@@ -407,7 +404,7 @@ namespace JiDingChanYeYuan.Migrations
                 {
                     b.HasOne("JiDingChanYeYuan.DoMain.Entities.Machine", null)
                         .WithMany()
-                        .HasForeignKey("MachineId")
+                        .HasForeignKey("MachinesId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

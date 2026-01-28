@@ -12,7 +12,7 @@ namespace JiDingChanYeYuan.Infrastructure.Data.Configurations
 
             // machine一对多
             builder.HasMany<Reservation>(m => m.Reservations).WithOne(r => r.Machine).HasForeignKey(r => r.MachineId);
-            builder.HasMany<Restoration>(s => s.Restorations).WithMany(t => t.Machine).UsingEntity(j => j.ToTable("T_Machine_Restorations"));
+            builder.HasMany<Restoration>(s => s.Restorations).WithMany(t => t.Machines).UsingEntity(j => j.ToTable("T_Machine_Restorations"));
             builder.HasMany<PartDamage>(m=>m.PartDamages).WithOne(r=>r.Machine).HasForeignKey(r => r.MachineId);
             builder.HasMany<PartBorrow>(m=>m.PartBorrows).WithOne(r=>r.Machine).HasForeignKey(r => r.MachineId);
 

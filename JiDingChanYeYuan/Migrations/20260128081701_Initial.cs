@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace JiDingChanYeYuan.Migrations
 {
     /// <inheritdoc />
-    public partial class InitiTable : Migration
+    public partial class Initial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -72,6 +72,40 @@ namespace JiDingChanYeYuan.Migrations
                         principalTable: "Employees",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                })
+                .Annotation("MySql:CharSet", "utf8mb4");
+
+            migrationBuilder.CreateTable(
+                name: "Restorations",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
+                    EmployeeId = table.Column<int>(type: "int", nullable: true),
+                    UserName = table.Column<string>(type: "longtext", nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    RestorationDate = table.Column<DateTime>(type: "datetime(6)", nullable: false),
+                    SoftwareSystemRetrun = table.Column<bool>(type: "tinyint(1)", nullable: false),
+                    NozzleRetrun = table.Column<bool>(type: "tinyint(1)", nullable: false),
+                    NetworkCableRetrun = table.Column<bool>(type: "tinyint(1)", nullable: false),
+                    HomeAppliancesRetrun = table.Column<bool>(type: "tinyint(1)", nullable: false),
+                    VoltageStabilizerRetrun = table.Column<bool>(type: "tinyint(1)", nullable: false),
+                    ToolRetrun = table.Column<bool>(type: "tinyint(1)", nullable: false),
+                    DocumentFilling = table.Column<bool>(type: "tinyint(1)", nullable: false),
+                    ProblemsFound = table.Column<string>(type: "longtext", nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Notes = table.Column<string>(type: "longtext", nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    CreatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Restorations", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Restorations_Employees_EmployeeId",
+                        column: x => x.EmployeeId,
+                        principalTable: "Employees",
+                        principalColumn: "Id");
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
@@ -197,45 +231,34 @@ namespace JiDingChanYeYuan.Migrations
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
-                name: "Restorations",
+                name: "MachineRestoration",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    MachineId = table.Column<int>(type: "int", nullable: false),
-                    EmployeeId = table.Column<int>(type: "int", nullable: true),
-                    UserName = table.Column<string>(type: "longtext", nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    RestorationDate = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    SoftwareSystemRetrun = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    NozzleRetrun = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    NetworkCableRetrun = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    HomeAppliancesRetrun = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    VoltageStabilizerRetrun = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    ToolRetrun = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    DocumentFilling = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    ProblemsFound = table.Column<string>(type: "longtext", nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    Notes = table.Column<string>(type: "longtext", nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    CreatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: false)
+                    MachinesId = table.Column<int>(type: "int", nullable: false),
+                    RestorationsId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Restorations", x => x.Id);
+                    table.PrimaryKey("PK_MachineRestoration", x => new { x.MachinesId, x.RestorationsId });
                     table.ForeignKey(
-                        name: "FK_Restorations_Employees_EmployeeId",
-                        column: x => x.EmployeeId,
-                        principalTable: "Employees",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_Restorations_Machines_MachineId",
-                        column: x => x.MachineId,
+                        name: "FK_MachineRestoration_Machines_MachinesId",
+                        column: x => x.MachinesId,
                         principalTable: "Machines",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_MachineRestoration_Restorations_RestorationsId",
+                        column: x => x.RestorationsId,
+                        principalTable: "Restorations",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MachineRestoration_RestorationsId",
+                table: "MachineRestoration",
+                column: "RestorationsId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PartBorrows_EmployeeId",
@@ -277,16 +300,14 @@ namespace JiDingChanYeYuan.Migrations
                 name: "IX_Restorations_EmployeeId",
                 table: "Restorations",
                 column: "EmployeeId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Restorations_MachineId",
-                table: "Restorations",
-                column: "MachineId");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropTable(
+                name: "MachineRestoration");
+
             migrationBuilder.DropTable(
                 name: "PartBorrows");
 
@@ -303,10 +324,10 @@ namespace JiDingChanYeYuan.Migrations
                 name: "Restorations");
 
             migrationBuilder.DropTable(
-                name: "Employees");
+                name: "Machines");
 
             migrationBuilder.DropTable(
-                name: "Machines");
+                name: "Employees");
         }
     }
 }
