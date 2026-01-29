@@ -85,14 +85,18 @@
         /// <summary>
         /// 开始拆借
         /// </summary>
+        /// <param name="employeeId">关联的员工ID（借用人，可选）</param>
+        /// <param name="machineId">关联的机器ID（必填）</param>
         /// <param name="partName">部品名称（必填）</param>
         /// <param name="partNumber">部品料号（选填）</param>
         /// <param name="reason">拆借原因（必填）</param>
         /// <param name="borrower">借用人姓名（必填）</param>
         /// <param name="borrowDate">借用日期</param>
         /// <param name="expectedReturnDate">预计归还日期（必填）</param>
-        public PartBorrow(string partName, string? partNumber, string reason, string borrower, DateTime expectedReturnDate)
+        public PartBorrow(int? employeeId,int machineId,string partName, string? partNumber, string reason, string borrower, DateTime expectedReturnDate)
         {
+            EmployeeId = employeeId;
+            MachineId = machineId;
             PartName = partName;
             PartNumber = partNumber;
             Reason = reason;
@@ -108,9 +112,34 @@
         /// <param name="ReturnNotes">归还备注</param>
         public void RetrunPartBorrow(string? ReturnNotes)
         {
+            if (this.IsReturned)
+            {
+                throw new InvalidOperationException("部品已归还，不能重复归还。");
+            }
             this.ActualReturnDate = DateTime.Now;
             this.IsReturned = true;
             this.ReturnNotes = ReturnNotes;
+        }
+
+        /// <summary>
+        /// 更新部品拆借记录
+        /// </summary>
+        /// <param name="employeeId">关联的员工ID（借用人，可选）</param>
+        /// <param name="machineId">关联的机器ID（必填）</param>
+        /// <param name="partName">部品名称（必填）</param>
+        /// <param name="partNumber">部品料号（选填）</param>
+        /// <param name="reason">拆借原因（必填）</param>
+        /// <param name="borrower">借用人姓名（必填）</param>
+        /// <param name="expectedReturnDate">预计归还日期（必填）</param>
+        public void UpdatePartBorrow(int? employeeId,int machineId,string partName, string? partNumber, string reason, string borrower, DateTime expectedReturnDate)
+        {
+            EmployeeId = employeeId;
+            MachineId = machineId;
+            PartName = partName;
+            PartNumber = partNumber;
+            Reason = reason;
+            Borrower = borrower;
+            ExpectedReturnDate = expectedReturnDate;
         }
         #endregion
     }

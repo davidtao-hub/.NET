@@ -37,10 +37,15 @@ namespace JiDingChanYeYuan.DoMain.Interface
         /// <summary>
         /// 根据借用记录机器ID获取部品借用记录列表
         /// </summary>
-        /// <param name="machineId">借用记录ID</param>
+        /// <param name="machineId">机器ID</param>
         /// <returns>部品借用记录列表</returns>
-        Task<IEnumerable<PartBorrow>> GetByMachineId(int borrowId);
+        Task<IEnumerable<PartBorrow>> GetByMachineId(int machineId);
 
+        /// <summary>
+        /// 获取所有部品拆借记录
+        /// </summary>
+        /// <returns>部品拆借记录列表</returns>
+        Task<IEnumerable<PartBorrow>> GetAll();
 
         /// <summary>
         /// 删除部品借用记录

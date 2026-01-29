@@ -71,6 +71,15 @@ namespace JiDingChanYeYuan.Infrastructure.Repositories
         }
 
         /// <summary>
+        /// 获取所有部品拆借记录
+        /// </summary>
+        /// <returns>部品拆借记录列表</returns>
+        public async Task<IEnumerable<PartBorrow>> GetAll()
+        {
+            return await _dbContext.PartBorrows.ToListAsync();
+        }
+
+        /// <summary>
         /// 保存所有更改到数据库
         /// </summary>
         /// <returns>异步任务，返回保存结果（成功/失败）</returns>
