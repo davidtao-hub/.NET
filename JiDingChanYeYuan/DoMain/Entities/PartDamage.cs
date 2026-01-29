@@ -81,17 +81,33 @@
         /// <summary>
         /// 部品损坏记录
         /// </summary>
+        /// <param name="employeeId">关联的员工ID（报告人，可选）</param>
+        /// <param name="machineId">关联的机器ID（必填）</param>
         /// <param name="partName">部品名称（必填）</param>
         /// <param name="partNumber">部品料号（可选）</param>
         /// <param name="damageDescription">损坏描述（必填）</param>
         /// <param name="reporter">报告人姓名（必填）</param>
-        public PartDamage(string partName, string? partNumber, string damageDescription, string reporter)
+        public PartDamage(int? employeeId, int machineId, string partName, string? partNumber, string damageDescription, string reporter)
         {
+            if (string.IsNullOrEmpty(partName))
+            {
+                throw new ArgumentException("部品名称不能为空", nameof(partName));
+            }
+            if (string.IsNullOrEmpty(damageDescription))
+            {
+                throw new ArgumentException("损坏描述不能为空", nameof(damageDescription));
+            }
+            if (string.IsNullOrEmpty(reporter))
+            {
+                throw new ArgumentException("报告人姓名不能为空", nameof(reporter));
+            }
+            EmployeeId = employeeId;
+            MachineId = machineId;
             PartName = partName;
             PartNumber = partNumber;
             DamageDescription = damageDescription;
-            Reporter = reporter;
             ReportDate = DateTime.Now;
+            Reporter = reporter;
         }
 
         /// <summary>
@@ -105,6 +121,37 @@
             this.RestoreNotes = RestoreNotes;
         }
 
+        /// <summary>
+        /// 更新部品损坏记录
+        /// </summary>
+        /// <param name="employeeId">关联的员工ID（报告人，可选）</param>
+        /// <param name="machineId">关联的机器ID（必填）</param>
+        /// <param name="partName">部品名称（必填）</param>
+        /// <param name="partNumber">部品料号（可选）</param>
+        /// <param name="damageDescription">损坏描述（必填）</param>
+        /// <param name="reporter">报告人姓名（必填）</param>
+        public void UpdatePartDamage(int? employeeId, int machineId, string partName, string? partNumber, string damageDescription, DateTime damageDate, string reporter)
+        {
+            if (string.IsNullOrEmpty(partName))
+            {
+                throw new ArgumentException("部品名称不能为空", nameof(partName));
+            }
+            if (string.IsNullOrEmpty(damageDescription))
+            {
+                throw new ArgumentException("损坏描述不能为空", nameof(damageDescription));
+            }
+            if (string.IsNullOrEmpty(reporter))
+            {
+                throw new ArgumentException("报告人姓名不能为空", nameof(reporter));
+            }
+            EmployeeId = employeeId;
+            MachineId = machineId;
+            PartName = partName;
+            PartNumber = partNumber;
+            DamageDescription = damageDescription;
+            ReportDate = damageDate;
+            Reporter = reporter;
+        }
         #endregion
     }
 

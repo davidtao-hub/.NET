@@ -1,5 +1,6 @@
 using JiDingChanYeYuan.Application.Services.MachineService;
 using JiDingChanYeYuan.Application.Services.PartBorrowService;
+using JiDingChanYeYuan.Application.Services.PartDamageService;
 using JiDingChanYeYuan.Application.Services.PermissionService;
 using JiDingChanYeYuan.Application.Services.ReservationService;
 using JiDingChanYeYuan.Application.Services.RestorationService;
@@ -43,6 +44,8 @@ namespace JiDingChanYeYuan
             builder.Services.AddScoped<IPermissionService, PermissionService> ();
             builder.Services.AddScoped<IPartBorrowRepository, PartBorrowRepository> ();
             builder.Services.AddScoped<IPartBorrowService, PartBorrowService> ();
+            builder.Services.AddScoped<IPartDamageRepository, PartDamageRepository> ();
+            builder.Services.AddScoped<IPartDamageService, PartDamageService> ();
 
 
             var app = builder.Build();

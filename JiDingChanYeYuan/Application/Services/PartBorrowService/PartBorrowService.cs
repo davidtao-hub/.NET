@@ -189,9 +189,10 @@ namespace JiDingChanYeYuan.Application.Services.PartBorrowService
             var partBorrowEntity = await _partBorrowRepository.GetById(id);
             if (partBorrowEntity == null)
             {
-                return false;
+                throw new Exception("部品拆借记录不存在");
             }
             partBorrowEntity.RetrunPartBorrow(ReturnNotes);
+            await _partBorrowRepository.Update(partBorrowEntity);
             return await _partBorrowRepository.SaveChangesAsync();
         }
     }

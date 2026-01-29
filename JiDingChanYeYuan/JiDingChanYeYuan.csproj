@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <Folder Include="Application\DTOs\RestorationDTO\" />
+    <Folder Include="Application\DTOs\PartDamageDTO\" />
     <Folder Include="DoMain\ValueObjects\" />
   </ItemGroup>
 
