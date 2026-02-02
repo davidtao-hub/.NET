@@ -1,4 +1,4 @@
-﻿using JiDingChanYeYuan.Application.DTOs.ReservationDTO;
+using JiDingChanYeYuan.Application.DTOs.ReservationDTO;
 using JiDingChanYeYuan.DoMain.Entities;
 using JiDingChanYeYuan.DoMain.Interface;
 
@@ -45,5 +45,13 @@ namespace JiDingChanYeYuan.Application.Services.ReservationService
         /// <returns>异步任务</returns>
         Task<bool> UpdateAsync(int Id,CreateReservation reservation);
 
+        /// <summary>
+        /// 检查预约冲突
+        /// </summary>
+        /// <param name="machineId">机器ID</param>
+        /// <param name="date">预约日期</param>
+        /// <param name="timeSlot">时间段</param>
+        /// <returns>冲突的时间段列表</returns>
+        Task<List<string>> CheckConflictAsync(int machineId, DateTime date, string timeSlot);
     }
 }

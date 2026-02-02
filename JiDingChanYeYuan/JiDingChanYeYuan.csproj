@@ -22,6 +22,8 @@
     <Folder Include="Application\DTOs\RestorationDTO\" />
     <Folder Include="Application\DTOs\PartDamageDTO\" />
     <Folder Include="DoMain\ValueObjects\" />
+    <Folder Include="Html\js\" />
+    <Folder Include="Html\axios\" />
   </ItemGroup>
 
 </Project>

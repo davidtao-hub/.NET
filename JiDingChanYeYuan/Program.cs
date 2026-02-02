@@ -9,6 +9,8 @@ using JiDingChanYeYuan.DoMain.Interface;
 using JiDingChanYeYuan.Infrastructure.Data;
 using JiDingChanYeYuan.Infrastructure.Repositories;
 
+using Microsoft.Extensions.FileProviders;
+
 namespace JiDingChanYeYuan
 {
     public class Program
@@ -18,6 +20,18 @@ namespace JiDingChanYeYuan
             var builder = WebApplication.CreateBuilder(args);
 
             builder.Services.AddControllers();
+
+            // 1. 添加 CORS 策略，允许前端跨域请求
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowAll", policy =>
+                {
+                    policy.AllowAnyOrigin()
+                          .AllowAnyMethod()
+                          .AllowAnyHeader();
+                });
+            });
+
             // Add services to the container.
             builder.Services.AddAuthorization(options =>
             {
@@ -58,6 +72,24 @@ namespace JiDingChanYeYuan
             }
 
             app.UseHttpsRedirection();
+
+            // 2. 启用 CORS
+            app.UseCors("AllowAll");
+
+            // 3. 配置静态文件中间件，将 Html 文件夹映射为根路径
+            // 这样访问 http://localhost:5000/index.html 就能看到你的页面
+            app.UseDefaultFiles(new DefaultFilesOptions
+            {
+                FileProvider = new PhysicalFileProvider(
+                    Path.Combine(builder.Environment.ContentRootPath, "Html")),
+                RequestPath = ""
+            });
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                FileProvider = new PhysicalFileProvider(
+                    Path.Combine(builder.Environment.ContentRootPath, "Html")),
+                RequestPath = ""
+            });
 
             app.UseAuthorization();
             app.MapControllers();

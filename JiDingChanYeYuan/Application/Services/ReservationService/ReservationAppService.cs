@@ -1,4 +1,4 @@
-﻿using JiDingChanYeYuan.Application.DTOs.ReservationDTO;
+using JiDingChanYeYuan.Application.DTOs.ReservationDTO;
 using JiDingChanYeYuan.DoMain.Entities;
 using JiDingChanYeYuan.DoMain.Interface;
 
@@ -104,6 +104,65 @@ namespace JiDingChanYeYuan.Application.Services.ReservationService
 
             await _reservationRepository.UpdateAsync(result);
             return await _reservationRepository.SaveChangesAsync();
+        }
+
+        /// <summary>
+        /// 检查预约冲突
+        /// </summary>
+        public async Task<List<string>> CheckConflictAsync(int machineId, DateTime date, string timeSlot)
+        {
+            var allReservations = await _reservationRepository.GetAllAsync();
+            var targetDate = date.Date;
+
+            // 筛选同机器、同日期的有效预约
+            var existingReservations = allReservations
+                .Where(r => r.MachineId == machineId && r.ReservationDate.Date == targetDate && !r.IsCanceled)
+                .ToList();
+
+            var conflicts = new List<string>();
+            TimeSpan newStart, newEnd;
+
+            try
+            {
+                (newStart, newEnd) = ParseTimeSlot(timeSlot);
+            }
+            catch
+            {
+                // 如果输入格式错误，无法检测冲突，直接返回空（或者抛出异常）
+                return conflicts;
+            }
+
+            foreach (var res in existingReservations)
+            {
+                if (string.IsNullOrEmpty(res.TimeSlot)) continue;
+
+                try
+                {
+                    var (existStart, existEnd) = ParseTimeSlot(res.TimeSlot);
+                    
+                    // 检查时间段是否重叠
+                    // 重叠条件：!(End1 <= Start2 || Start1 >= End2)
+                    // 即：End1 > Start2 && Start1 < End2
+                    if (existEnd > newStart && existStart < newEnd)
+                    {
+                        conflicts.Add(res.TimeSlot);
+                    }
+                }
+                catch
+                {
+                    // 忽略数据库中格式错误的数据
+                    continue;
+                }
+            }
+
+            return conflicts;
+        }
+
+        private (TimeSpan, TimeSpan) ParseTimeSlot(string slot)
+        {
+            var parts = slot.Split('-');
+            if (parts.Length != 2) throw new FormatException("Invalid TimeSlot format");
+            return (TimeSpan.Parse(parts[0]), TimeSpan.Parse(parts[1]));
         }
 
     }

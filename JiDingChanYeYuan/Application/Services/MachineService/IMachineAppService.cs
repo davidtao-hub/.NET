@@ -37,5 +37,11 @@ namespace JiDingChanYeYuan.Application.Services.MachineService
         /// <returns>异步任务，返回机器详情DTO</returns>
         Task<MachinesDTO> GetMachine(int MachineId);
 
+        /// <summary>
+        /// 获取所有机器
+        /// </summary>
+        /// <returns>所有机器的集合</returns>
+        Task<IEnumerable<MachinesDTO>> GetAllMachines();
+
     }
 }

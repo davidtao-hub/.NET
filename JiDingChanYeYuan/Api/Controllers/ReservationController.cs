@@ -1,4 +1,4 @@
-﻿using JiDingChanYeYuan.Application.DTOs.ReservationDTO;
+using JiDingChanYeYuan.Application.DTOs.ReservationDTO;
 using JiDingChanYeYuan.Application.Services.ReservationService;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -27,7 +27,7 @@ namespace JiDingChanYeYuan.Api.Controllers
         /// <param name="reservation">预约实体</param>
         /// <returns>异步任务</returns>
         [HttpPut]
-        public async Task<IActionResult> UpdateAsync(int Id,CreateReservation reservation)
+        public async Task<IActionResult> Update(int Id,CreateReservation reservation)
         {
              var result = await _reservationAppService.UpdateAsync(Id,reservation);
              if (!result)
@@ -43,7 +43,7 @@ namespace JiDingChanYeYuan.Api.Controllers
         /// <param name="id">预约ID</param>
         /// <returns>异步任务</returns>
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteAsync(int id)
+        public async Task<IActionResult> Delete(int id)
         {
             var result = await _reservationAppService.DeleteAsync(id);
             if (!result)
@@ -59,7 +59,7 @@ namespace JiDingChanYeYuan.Api.Controllers
         /// <param name="id">预约ID</param>
         /// <returns>预约实体</returns>
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetAsync(int id)
+        public async Task<IActionResult> Get(int id)
         {
             var reservation = await _reservationAppService.GetByIdAsync(id);
             return Ok(reservation);
@@ -70,7 +70,7 @@ namespace JiDingChanYeYuan.Api.Controllers
         /// </summary>
         /// <returns>预约实体列表</returns>
         [HttpGet]
-        public async Task<IActionResult> GetAllAsync()
+        public async Task<IActionResult> GetAll()
         {
             var reservations = await _reservationAppService.GetAllAsync();
             return Ok(reservations);
@@ -82,7 +82,7 @@ namespace JiDingChanYeYuan.Api.Controllers
         /// <param name="reservation">预约实体</param>
         /// <returns>异步任务</returns>
         [HttpPost]
-        public async Task<IActionResult> CreateAsync(CreateReservation reservation)
+        public async Task<IActionResult> Create(CreateReservation reservation)
         {
           var result =  await _reservationAppService.AddAsync(reservation);
             if (!result)
@@ -90,6 +90,18 @@ namespace JiDingChanYeYuan.Api.Controllers
                 return BadRequest("创建预约信息失败");
             }
             return Ok();
+        }
+
+        /// <summary>
+        /// 检查预约冲突
+        /// </summary>
+        /// <param name="input">检查参数</param>
+        /// <returns>冲突列表</returns>
+        [HttpPost]
+        public async Task<IActionResult> CheckConflict([FromBody] CheckConflictDto input)
+        {
+            var conflicts = await _reservationAppService.CheckConflictAsync(input.MachineId, input.Date, input.TimeSlot);
+            return Ok(conflicts);
         }
 
 

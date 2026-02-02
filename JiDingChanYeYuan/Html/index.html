@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>产业园预约</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>产业园预约</h1>
+            <div class="header-actions">
+                <button class="btn btn-primary"><i class="fas fa-calendar-alt"></i> 预约日历</button>
+                <button class="btn btn-purple"><i class="fas fa-history"></i> 复原日历</button>
+                <button class="btn btn-orange"><i class="fas fa-cog"></i> 機台管理</button>
+            </div>
+        </header>
+
+        <main class="machine-grid" id="home-machine-grid">
+            <!-- 机器卡片将通过接口动态加载 -->
+        </main>
+    </div>
+
+    <!-- Modal Overlay -->
+    <div class="modal-overlay" id="reservation-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button class="back-btn" id="modal-back-btn"><i class="fas fa-arrow-left"></i> 返回</button>
+                <h2>预约设备</h2>
+            </div>
+            <form class="form-grid" id="reservation-form">
+                <div class="form-group">
+                    <label>预约设备</label>
+                    <div id="modal-machine-name" class="input-display"></div>
+                </div>
+                <div class="form-group">
+                    <label for="modal-date">预约日期</label>
+                    <input type="date" id="modal-date" required>
+                </div>
+                <div class="form-group">
+                    <label>时间段</label>
+                    <div class="time-range-input">
+                        <input type="time" id="modal-start-time" required>
+                        <span class="time-separator">至</span>
+                        <input type="time" id="modal-end-time" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="modal-user-name">使用人姓名</label>
+                    <input type="text" id="modal-user-name" placeholder="请输入使用人姓名" required>
+                </div>
+                <div class="form-group">
+                    <label for="modal-customer-name">客户名称</label>
+                    <input type="text" id="modal-customer-name" placeholder="请输入客户名称" required>
+                </div>
+                <div class="form-group">
+                    <label for="modal-purpose">使用目的</label>
+                    <select id="modal-purpose" required>
+                        <option value="">请选择使用目的</option>
+                        <option value="研发">研发</option>
+                        <option value="测试">测试</option>
+                        <option value="生产">生产</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-submit">提交预约</button>
+                    <button type="button" class="btn btn-cancel" id="modal-cancel-btn">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Machine Management Modal -->
+    <div class="modal-overlay" id="mgmt-modal">
+        <div class="modal-content mgmt-content">
+            <div class="modal-header">
+                <button class="back-btn mgmt-back-btn"><i class="fas fa-arrow-left"></i> 返回</button>
+                <h2>机台管理</h2>
+            </div>
+            
+            <div class="mgmt-tabs">
+                <button class="tab-btn active" data-tab="status-tab">设置设备状态</button>
+                <button class="tab-btn" data-tab="add-tab">新增设备</button>
+            </div>
+
+            <!-- Tab 1: Status Management -->
+            <div class="tab-pane active" id="status-tab">
+                <div class="mgmt-machine-list" id="mgmt-machine-list">
+                    <!-- Machines will be loaded here dynamically -->
+                </div>
+            </div>
+
+            <!-- Tab 2: Add Machine -->
+            <div class="tab-pane" id="add-tab">
+                <form class="form-grid" id="add-machine-form">
+                    <div class="form-group">
+                        <label for="add-machine-name">机器名称</label>
+                        <input type="text" id="add-machine-name" placeholder="请输入机器名称" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="add-machine-status">初始状态</label>
+                        <select id="add-machine-status" required>
+                            <option value="可预约">可预约</option>
+                            <option value="不可预约">不可预约</option>
+                            <option value="维护中">维护中</option>
+                            <option value="已预订">已预订</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-submit">确认新增</button>
+                        <button type="button" class="btn btn-cancel mgmt-cancel-btn">取消</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/jquery-4.0.0.js"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

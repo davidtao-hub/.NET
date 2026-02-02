@@ -1,4 +1,4 @@
-﻿using JiDingChanYeYuan.Application.DTOs.MachineDTO;
+using JiDingChanYeYuan.Application.DTOs.MachineDTO;
 using JiDingChanYeYuan.DoMain.Entities;
 using JiDingChanYeYuan.DoMain.Interface;
 
@@ -92,6 +92,26 @@ namespace JiDingChanYeYuan.Application.Services.MachineService
                 PartDamages = machine.PartDamages,
                 PartBorrows = machine.PartBorrows
             };
+        }
+
+        /// <summary>
+        /// 获取所有机器
+        /// </summary>
+        /// <returns>所有机器的集合</returns>
+        public async Task<IEnumerable<MachinesDTO>> GetAllMachines()
+        {
+            var machines = await _machineRepository.GetAllAsync();
+            return machines.Select(machine => new MachinesDTO
+            {
+                Id = machine.Id,
+                Name = machine.Name,
+                Status = machine.Status,
+                // 列表视图不需要加载复杂的关联记录，避免序列化循环引用
+                Reservations = null,
+                Restorations = null,
+                PartDamages = null,
+                PartBorrows = null
+            });
         }
     }
 }
