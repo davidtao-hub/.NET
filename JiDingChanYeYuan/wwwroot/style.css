@@ -5,9 +5,7 @@
     --secondary-color: #50e3c2;
     --danger-color: #e95e5e;
     --warning-color: #f5a623;
-    --purple-color: #9013fe;
     --orange-color: #f5a623;
-
 
     --bg-color: #f8f9fa;
     --card-bg-color: #ffffff;
@@ -22,6 +20,70 @@
 
     --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     --border-radius: 12px;
+}
+
+/* 模式切换按钮样式 */
+.calendar-mode-switch {
+    display: flex;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 10px;
+    margin-left: auto;
+    border: 1px solid #e2e8f0;
+}
+
+.mode-btn {
+    padding: 0.5rem 1.5rem;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    white-space: nowrap;
+}
+
+.mode-btn.active {
+    background: white;
+    color: var(--primary-color);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.mode-btn:not(.active):hover {
+    color: var(--text-color);
+    background: rgba(255, 255, 255, 0.5);
+}
+
+/* 响应式适配 */
+@media (max-width: 600px) {
+    .modal-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    .calendar-mode-switch {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .mode-btn {
+        flex: 1;
+        text-align: center;
+        padding: 0.5rem;
+    }
+
+    .calendar-toolbar {
+        flex-wrap: wrap;
+    }
+
+    .calendar-title {
+        order: -1;
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
 }
 
 * {
@@ -76,7 +138,6 @@ header h1 {
 }
 
 .btn-primary { background-color: var(--primary-color); }
-.btn-purple { background-color: var(--purple-color); }
 .btn-orange { background-color: var(--orange-color); }
 
 
@@ -485,7 +546,39 @@ header h1 {
     font-weight: 600;
 }
 
+/* Loading Spinner */
+.calendar-loading {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    background: rgba(255,255,255,0.7);
+    width: 100%;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+    border-radius: var(--border-radius);
+    backdrop-filter: blur(2px);
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Calendar Mode Switch - 移除旧样式，统一使用顶部定义的样式 */
 .calendar-grid {
+    position: relative; /* For loading overlay */
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: 0.75rem;

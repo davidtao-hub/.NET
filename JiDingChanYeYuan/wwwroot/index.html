@@ -13,7 +13,6 @@
             <h1>产业园预约</h1>
             <div class="header-actions">
                 <button class="btn btn-primary"><i class="fas fa-calendar-alt"></i> 预约日历</button>
-                <button class="btn btn-purple"><i class="fas fa-history"></i> 复原日历</button>
                 <button class="btn btn-orange"><i class="fas fa-cog"></i> 機台管理</button>
             </div>
         </header>
@@ -120,7 +119,10 @@
         <div class="modal-content calendar-content">
             <div class="modal-header">
                 <button class="back-btn" id="calendar-back-btn"><i class="fas fa-arrow-left"></i> 返回</button>
-                <h2>预约日历</h2>
+                <div class="calendar-mode-switch">
+                    <button class="mode-btn active" data-mode="reservation">预约日历</button>
+                    <button class="mode-btn" data-mode="restoration">复原日历</button>
+                </div>
             </div>
 
             <div class="calendar-toolbar">
@@ -144,7 +146,11 @@
                 <div class="calendar-weekday">六</div>
             </div>
 
-            <div class="calendar-grid" id="calendar-grid"></div>
+            <div class="calendar-grid" id="calendar-grid">
+                <div class="calendar-loading" id="calendar-loading-overlay">
+                    <div class="spinner"></div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -152,40 +158,10 @@
         <div class="modal-content restoration-content">
             <div class="modal-header">
                 <button class="back-btn" id="restoration-back-btn"><i class="fas fa-arrow-left"></i> 返回</button>
-                <h2>复原管理</h2>
+                <h2>添加复原记录</h2>
             </div>
 
-            <div class="mgmt-tabs restoration-tabs">
-                <button class="tab-btn active" data-restoration-tab="restoration-calendar-tab">复原日历</button>
-                <button class="tab-btn" data-restoration-tab="restoration-add-tab">添加复原记录</button>
-            </div>
-
-            <div class="tab-pane active" id="restoration-calendar-tab">
-                <div class="calendar-toolbar">
-                    <button type="button" class="calendar-nav-btn" id="restoration-calendar-prev" aria-label="上个月">
-                        <i class="fas fa-chevron-left"></i>
-                    </button>
-                    <div class="calendar-title" id="restoration-calendar-title"></div>
-                    <button type="button" class="calendar-nav-btn" id="restoration-calendar-next" aria-label="下个月">
-                        <i class="fas fa-chevron-right"></i>
-                    </button>
-                    <button type="button" class="calendar-today-btn" id="restoration-calendar-today">今天</button>
-                </div>
-
-                <div class="calendar-weekdays">
-                    <div class="calendar-weekday">日</div>
-                    <div class="calendar-weekday">一</div>
-                    <div class="calendar-weekday">二</div>
-                    <div class="calendar-weekday">三</div>
-                    <div class="calendar-weekday">四</div>
-                    <div class="calendar-weekday">五</div>
-                    <div class="calendar-weekday">六</div>
-                </div>
-
-                <div class="calendar-grid" id="restoration-calendar-grid"></div>
-            </div>
-
-            <div class="tab-pane" id="restoration-add-tab">
+            <div class="restoration-add-pane">
                 <form class="form-grid" id="restoration-form">
                     <div class="form-group">
                         <label for="restoration-date">复原日期 *</label>
@@ -269,7 +245,7 @@
 
                     <div class="form-actions">
                         <button type="submit" class="btn btn-submit">提交复原记录</button>
-                        <button type="button" class="btn btn-cancel" id="restoration-reset-btn">清空表单</button>
+                        <button type="button" class="btn btn-cancel" id="restoration-cancel-btn">取消</button>
                     </div>
                 </form>
             </div>
