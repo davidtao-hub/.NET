@@ -23,7 +23,6 @@
     <Folder Include="Application\DTOs\PartDamageDTO\" />
     <Folder Include="DoMain\ValueObjects\" />
     <Folder Include="wwwroot\js\" />
-    <Folder Include="Html\axios\" />
   </ItemGroup>
 
   <ItemGroup>

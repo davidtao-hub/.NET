@@ -355,6 +355,7 @@ header h1 {
 }
 
 .mgmt-machine-card {
+    position: relative; /* 为删除按钮定位 */
     background: var(--card-bg-color);
     border: 1px solid var(--border-color);
     border-radius: 10px;
@@ -363,6 +364,31 @@ header h1 {
     flex-direction: column;
     gap: 0.8rem;
     transition: all 0.3s ease;
+}
+
+.delete-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+    background-color: #ff4d4d;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    z-index: 5;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.delete-btn:hover {
+    background-color: #ff1a1a;
+    transform: scale(1.1);
 }
 
 .mgmt-machine-card:hover {

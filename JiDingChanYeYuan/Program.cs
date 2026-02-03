@@ -92,14 +92,6 @@ namespace JiDingChanYeYuan
                 dbContext.Database.EnsureCreated(); // 检查并创建数据库/表结构
             }
 
-            // 如果还需要支持原来的 Html 文件夹，可以保留以下配置（可选）
-            app.UseStaticFiles(new StaticFileOptions
-            {
-                FileProvider = new PhysicalFileProvider(
-                    Path.Combine(builder.Environment.ContentRootPath, "Html")),
-                RequestPath = "/old-html"
-            });
-
             app.UseAuthorization();
             app.MapControllers();
             // 添加一个根路径的路由，重定向到你的页面

@@ -162,6 +162,9 @@ $(document).ready(function() {
             machines.forEach(machine => {
                 const card = `
                     <div class="mgmt-machine-card" data-id="${machine.id}">
+                        <button class="delete-btn" data-id="${machine.id}" data-name="${machine.name}" title="删除机器">
+                            <i class="fas fa-times"></i>
+                        </button>
                         <h3>${machine.name}</h3>
                         <div class="status-group">
                             <label>当前状态</label>
@@ -214,6 +217,40 @@ $(document).ready(function() {
             alert('更新状态失败，请检查权限或后端连接。');
             // 失败后刷新列表以恢复正确状态
             loadAllMachines();
+        }
+    });
+
+    // 删除机器事件
+    $(document).on('click', '.delete-btn', async function(e) {
+        e.stopPropagation(); // 防止触发卡片点击（虽然目前管理卡片没有点击事件，但为了保险）
+        
+        const machineId = $(this).data('id');
+        const machineName = $(this).data('name');
+        
+        if (!machineId) return;
+
+        const confirmed = confirm(`确定要删除机器“${machineName}”吗？此操作不可撤销。`);
+        if (!confirmed) return;
+
+        try {
+            console.log(`正在请求删除机器 ${machineId}`);
+            const response = await axios.delete(`/Machine/DeleteMachine/${machineId}`);
+            
+            if (response.status === 200) {
+                alert('机器删除成功！');
+                // 刷新管理列表和首页列表
+                loadAllMachines();
+                loadHomeMachines();
+            }
+        } catch (error) {
+            console.error("删除机器失败:", error);
+            let errorMsg = '删除失败：';
+            if (error.response) {
+                errorMsg += typeof error.response.data === 'string' ? error.response.data : (error.response.statusText || '服务器错误');
+            } else {
+                errorMsg += error.message;
+            }
+            alert(errorMsg);
         }
     });
 
