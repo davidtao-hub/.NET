@@ -287,8 +287,7 @@ $(document).ready(function() {
             }
 
             // 2. 提交预约
-            // 如果你是通过 http://localhost:端口/index.html 访问的，可以直接用相对路径
-            // 已经在顶部设置了 axios.defaults.baseURL
+            console.log("正在提交最终预约数据:", reservationData);
             const response = await axios.post('/Reservation/Create', reservationData);
             
             console.log("服务器响应:", response.data);

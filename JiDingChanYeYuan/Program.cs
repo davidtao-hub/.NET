@@ -82,19 +82,22 @@ namespace JiDingChanYeYuan
             // 2. 启用 CORS
             app.UseCors("AllowAll");
 
-            // 3. 配置静态文件中间件，将 Html 文件夹映射为根路径
-            // 这样访问 http://localhost:5000/index.html 就能看到你的页面
-            app.UseDefaultFiles(new DefaultFilesOptions
+            // 3. 配置静态文件中间件
+            // 优先支持 wwwroot 文件夹（默认）
+            app.UseDefaultFiles();
+            app.UseStaticFiles();
+            using (var scope = app.Services.CreateScope()) // 创建服务作用域
             {
-                FileProvider = new PhysicalFileProvider(
-                    Path.Combine(builder.Environment.ContentRootPath, "Html")),
-                DefaultFileNames = new List<string> { "index.html", "default.html" }
-            });
+                var dbContext = scope.ServiceProvider.GetRequiredService<MyDbContext>(); // 获取上下文实例
+                dbContext.Database.EnsureCreated(); // 检查并创建数据库/表结构
+            }
+
+            // 如果还需要支持原来的 Html 文件夹，可以保留以下配置（可选）
             app.UseStaticFiles(new StaticFileOptions
             {
                 FileProvider = new PhysicalFileProvider(
                     Path.Combine(builder.Environment.ContentRootPath, "Html")),
-                RequestPath = ""
+                RequestPath = "/old-html"
             });
 
             app.UseAuthorization();

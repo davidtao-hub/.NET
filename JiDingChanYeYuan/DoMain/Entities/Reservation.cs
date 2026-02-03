@@ -1,4 +1,4 @@
-﻿namespace JiDingChanYeYuan.DoMain.Entities
+namespace JiDingChanYeYuan.DoMain.Entities
 {
     /// <summary>
     /// 机器预约记录实体类

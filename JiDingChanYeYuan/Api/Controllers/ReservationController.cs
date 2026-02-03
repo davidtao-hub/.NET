@@ -84,12 +84,27 @@ namespace JiDingChanYeYuan.Api.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(CreateReservation reservation)
         {
-          var result =  await _reservationAppService.AddAsync(reservation);
-            if (!result)
+            try
             {
-                return BadRequest("创建预约信息失败");
+                if (reservation == null)
+                {
+                    return BadRequest("提交的预约数据为空");
+                }
+
+                var result = await _reservationAppService.AddAsync(reservation);
+                if (!result)
+                {
+                    return BadRequest("创建预约失败：保存到数据库时出错");
+                }
+                return Ok();
             }
-            return Ok();
+            catch (Exception ex)
+            {
+                // 打印详细异常，方便 IIS 日志查看
+                Console.WriteLine($"Create Reservation Error: {ex.Message}");
+                Console.WriteLine(ex.StackTrace);
+                return StatusCode(500, $"服务器内部错误: {ex.Message}");
+            }
         }
 
         /// <summary>

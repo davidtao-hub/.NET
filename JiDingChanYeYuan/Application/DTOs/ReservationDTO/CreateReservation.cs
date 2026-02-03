@@ -1,4 +1,4 @@
-﻿using JiDingChanYeYuan.DoMain.Entities;
+using JiDingChanYeYuan.DoMain.Entities;
 using System.ComponentModel.DataAnnotations;
 
 namespace JiDingChanYeYuan.Application.DTOs.ReservationDTO
