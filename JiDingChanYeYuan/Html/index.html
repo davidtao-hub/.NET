@@ -116,6 +116,166 @@
         </div>
     </div>
 
+    <div class="modal-overlay" id="calendar-modal">
+        <div class="modal-content calendar-content">
+            <div class="modal-header">
+                <button class="back-btn" id="calendar-back-btn"><i class="fas fa-arrow-left"></i> 返回</button>
+                <h2>预约日历</h2>
+            </div>
+
+            <div class="calendar-toolbar">
+                <button type="button" class="calendar-nav-btn" id="calendar-prev-btn" aria-label="上个月">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <div class="calendar-title" id="calendar-title"></div>
+                <button type="button" class="calendar-nav-btn" id="calendar-next-btn" aria-label="下个月">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <button type="button" class="calendar-today-btn" id="calendar-today-btn">今天</button>
+            </div>
+
+            <div class="calendar-weekdays" id="calendar-weekdays">
+                <div class="calendar-weekday">日</div>
+                <div class="calendar-weekday">一</div>
+                <div class="calendar-weekday">二</div>
+                <div class="calendar-weekday">三</div>
+                <div class="calendar-weekday">四</div>
+                <div class="calendar-weekday">五</div>
+                <div class="calendar-weekday">六</div>
+            </div>
+
+            <div class="calendar-grid" id="calendar-grid"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="restoration-modal">
+        <div class="modal-content restoration-content">
+            <div class="modal-header">
+                <button class="back-btn" id="restoration-back-btn"><i class="fas fa-arrow-left"></i> 返回</button>
+                <h2>复原管理</h2>
+            </div>
+
+            <div class="mgmt-tabs restoration-tabs">
+                <button class="tab-btn active" data-restoration-tab="restoration-calendar-tab">复原日历</button>
+                <button class="tab-btn" data-restoration-tab="restoration-add-tab">添加复原记录</button>
+            </div>
+
+            <div class="tab-pane active" id="restoration-calendar-tab">
+                <div class="calendar-toolbar">
+                    <button type="button" class="calendar-nav-btn" id="restoration-calendar-prev" aria-label="上个月">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <div class="calendar-title" id="restoration-calendar-title"></div>
+                    <button type="button" class="calendar-nav-btn" id="restoration-calendar-next" aria-label="下个月">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <button type="button" class="calendar-today-btn" id="restoration-calendar-today">今天</button>
+                </div>
+
+                <div class="calendar-weekdays">
+                    <div class="calendar-weekday">日</div>
+                    <div class="calendar-weekday">一</div>
+                    <div class="calendar-weekday">二</div>
+                    <div class="calendar-weekday">三</div>
+                    <div class="calendar-weekday">四</div>
+                    <div class="calendar-weekday">五</div>
+                    <div class="calendar-weekday">六</div>
+                </div>
+
+                <div class="calendar-grid" id="restoration-calendar-grid"></div>
+            </div>
+
+            <div class="tab-pane" id="restoration-add-tab">
+                <form class="form-grid" id="restoration-form">
+                    <div class="form-group">
+                        <label for="restoration-date">复原日期 *</label>
+                        <input type="date" id="restoration-date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="restoration-user-name">使用人姓名 *</label>
+                        <input type="text" id="restoration-user-name" placeholder="请输入使用人姓名" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>使用的设备 *</label>
+                        <div class="restoration-machine-list" id="restoration-machine-list"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>复原确认项 *</label>
+                        <div class="restoration-checklist">
+                            <div class="restoration-check-row">
+                                <span>软件系统设定回复</span>
+                                <div class="restoration-check-options">
+                                    <label><input type="radio" name="restoration-software" value="true"> 是</label>
+                                    <label><input type="radio" name="restoration-software" value="false"> 否</label>
+                                </div>
+                            </div>
+                            <div class="restoration-check-row">
+                                <span>吸嘴归位</span>
+                                <div class="restoration-check-options">
+                                    <label><input type="radio" name="restoration-nozzle" value="true"> 是</label>
+                                    <label><input type="radio" name="restoration-nozzle" value="false"> 否</label>
+                                </div>
+                            </div>
+                            <div class="restoration-check-row">
+                                <span>网线异动回复</span>
+                                <div class="restoration-check-options">
+                                    <label><input type="radio" name="restoration-network" value="true"> 是</label>
+                                    <label><input type="radio" name="restoration-network" value="false"> 否</label>
+                                </div>
+                            </div>
+                            <div class="restoration-check-row">
+                                <span>电脑/空压机/空调归位</span>
+                                <div class="restoration-check-options">
+                                    <label><input type="radio" name="restoration-home" value="true"> 是</label>
+                                    <label><input type="radio" name="restoration-home" value="false"> 否</label>
+                                </div>
+                            </div>
+                            <div class="restoration-check-row">
+                                <span>稳压器/门窗灯</span>
+                                <div class="restoration-check-options">
+                                    <label><input type="radio" name="restoration-voltage" value="true"> 是</label>
+                                    <label><input type="radio" name="restoration-voltage" value="false"> 否</label>
+                                </div>
+                            </div>
+                            <div class="restoration-check-row">
+                                <span>工具归位整理</span>
+                                <div class="restoration-check-options">
+                                    <label><input type="radio" name="restoration-tool" value="true"> 是</label>
+                                    <label><input type="radio" name="restoration-tool" value="false"> 否</label>
+                                </div>
+                            </div>
+                            <div class="restoration-check-row">
+                                <span>使用文档填写</span>
+                                <div class="restoration-check-options">
+                                    <label><input type="radio" name="restoration-document" value="true"> 是</label>
+                                    <label><input type="radio" name="restoration-document" value="false"> 否</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="restoration-problems">发现问题</label>
+                        <textarea id="restoration-problems" rows="3" placeholder="如发现问题请详细描述，如无问题请填写“无”"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="restoration-notes">其他备注</label>
+                        <textarea id="restoration-notes" rows="3" placeholder="其他需要说明的事项"></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-submit">提交复原记录</button>
+                        <button type="button" class="btn btn-cancel" id="restoration-reset-btn">清空表单</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <script src="js/jquery-4.0.0.js"></script>
     <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
     <script src="script.js"></script>

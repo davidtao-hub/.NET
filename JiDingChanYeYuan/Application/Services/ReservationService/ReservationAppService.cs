@@ -165,5 +165,52 @@ namespace JiDingChanYeYuan.Application.Services.ReservationService
             return (TimeSpan.Parse(parts[0]), TimeSpan.Parse(parts[1]));
         }
 
+        public async Task<List<CalendarDayReservationDto>> GetMonthlyReservationsAsync(int year, int month)
+        {
+            var allReservations = await _reservationRepository.GetAllAsync();
+
+            var filtered = allReservations
+                .Where(r => !r.IsCanceled && r.ReservationDate.Year == year && r.ReservationDate.Month == month)
+                .ToList();
+
+            var grouped = filtered
+                .GroupBy(r => r.ReservationDate.Date)
+                .OrderBy(g => g.Key)
+                .Select(g =>
+                {
+                    var dayDto = new CalendarDayReservationDto
+                    {
+                        Date = g.Key
+                    };
+
+                    var machineGroups = g
+                        .GroupBy(r => r.MachineId)
+                        .OrderBy(mg => mg.Key);
+
+                    foreach (var mg in machineGroups)
+                    {
+                        var machineName = mg.FirstOrDefault()?.Machine?.Name ?? $"机器{mg.Key}";
+                        var timeSlots = mg
+                            .Where(r => !string.IsNullOrWhiteSpace(r.TimeSlot))
+                            .Select(r => r.TimeSlot!)
+                            .Distinct()
+                            .OrderBy(t => t)
+                            .ToList();
+
+                        dayDto.Machines.Add(new CalendarMachineReservationsDto
+                        {
+                            MachineId = mg.Key,
+                            MachineName = machineName,
+                            TimeSlots = timeSlots
+                        });
+                    }
+
+                    return dayDto;
+                })
+                .ToList();
+
+            return grouped;
+        }
+
     }
 }

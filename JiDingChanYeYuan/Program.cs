@@ -82,7 +82,7 @@ namespace JiDingChanYeYuan
             {
                 FileProvider = new PhysicalFileProvider(
                     Path.Combine(builder.Environment.ContentRootPath, "Html")),
-                RequestPath = ""
+                DefaultFileNames = new List<string> { "index.html", "default.html" }
             });
             app.UseStaticFiles(new StaticFileOptions
             {
@@ -93,7 +93,12 @@ namespace JiDingChanYeYuan
 
             app.UseAuthorization();
             app.MapControllers();
-
+            // 添加一个根路径的路由，重定向到你的页面
+            app.MapGet("/", async context =>
+            {
+                // 重定向到你的首页
+                context.Response.Redirect("/index.html");
+            });
             app.Run();
         }
     }

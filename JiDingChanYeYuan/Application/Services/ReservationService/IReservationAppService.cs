@@ -53,5 +53,7 @@ namespace JiDingChanYeYuan.Application.Services.ReservationService
         /// <param name="timeSlot">时间段</param>
         /// <returns>冲突的时间段列表</returns>
         Task<List<string>> CheckConflictAsync(int machineId, DateTime date, string timeSlot);
+
+        Task<List<CalendarDayReservationDto>> GetMonthlyReservationsAsync(int year, int month);
     }
 }

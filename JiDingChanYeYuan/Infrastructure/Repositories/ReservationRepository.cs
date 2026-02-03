@@ -1,4 +1,4 @@
-﻿using JiDingChanYeYuan.DoMain.Entities;
+using JiDingChanYeYuan.DoMain.Entities;
 using JiDingChanYeYuan.DoMain.Interface;
 using JiDingChanYeYuan.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -33,7 +33,9 @@ namespace JiDingChanYeYuan.Infrastructure.Repositories
 
         public async Task<IEnumerable<Reservation>> GetAllAsync()
         {
-            return await _context.Reservations.ToListAsync();
+            return await _context.Reservations
+                .Include(r => r.Machine)
+                .ToListAsync();
         }
 
         public async Task<Reservation> GetByIdAsync(int id)

@@ -113,8 +113,7 @@ $(document).ready(function() {
     function openMgmtModal() {
         $mgmtModal.addClass('visible');
         $('body').css('overflow', 'hidden');
-        // 默认显示第一个选项卡
-        switchTab('status-tab');
+        switchMgmtTab('status-tab');
         loadAllMachines();
     }
 
@@ -130,16 +129,15 @@ $(document).ready(function() {
         closeMgmtModal();
     });
 
-    // 选项卡切换逻辑
-    $('.tab-btn').on('click', function() {
+    $('#mgmt-modal .tab-btn').on('click', function() {
         const tabId = $(this).data('tab');
-        switchTab(tabId);
+        switchMgmtTab(tabId);
     });
 
-    function switchTab(tabId) {
-        $('.tab-btn').removeClass('active');
-        $(`.tab-btn[data-tab="${tabId}"]`).addClass('active');
-        $('.tab-pane').removeClass('active');
+    function switchMgmtTab(tabId) {
+        $('#mgmt-modal .tab-btn').removeClass('active');
+        $(`#mgmt-modal .tab-btn[data-tab="${tabId}"]`).addClass('active');
+        $('#mgmt-modal .tab-pane').removeClass('active');
         $(`#${tabId}`).addClass('active');
 
         if (tabId === 'status-tab') {
@@ -230,8 +228,8 @@ $(document).ready(function() {
         try {
             await axios.post('/Machine/CreateMachine', machineData);
             alert('设备新增成功！');
-            loadHomeMachines(); // 实时刷新首页机器列表
-            switchTab('status-tab'); // 返回列表页
+            loadHomeMachines();
+            switchMgmtTab('status-tab');
         } catch (error) {
             console.error("新增设备失败:", error);
             alert('新增失败，请检查后端接口。');
@@ -323,5 +321,408 @@ $(document).ready(function() {
             
             alert(errorMsg);
         }
+    });
+
+    const $calendarModal = $('#calendar-modal');
+    const calendarState = {
+        year: new Date().getFullYear(),
+        month: new Date().getMonth(),
+        selectedYmd: null
+    };
+    let calendarReservations = {};
+
+    async function openCalendarModal() {
+        $calendarModal.addClass('visible');
+        $('body').css('overflow', 'hidden');
+        const now = new Date();
+        calendarState.year = now.getFullYear();
+        calendarState.month = now.getMonth();
+        calendarState.selectedYmd = null;
+        await refreshCalendar(calendarState.year, calendarState.month);
+    }
+
+    function closeCalendarModal() {
+        $calendarModal.removeClass('visible');
+        $('body').css('overflow', '');
+    }
+
+    function formatYmd(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function setCalendarTitle(year, month) {
+        const mm = String(month + 1).padStart(2, '0');
+        $('#calendar-title').text(`${year}年${mm}月`);
+    }
+
+    async function loadMonthlyReservations(year, month) {
+        calendarReservations = {};
+        const response = await axios.get(`/Reservation/GetMonthlyCalendar?year=${year}&month=${month + 1}`);
+        const list = response.data || [];
+
+        list.forEach(day => {
+            const dateObj = new Date(day.date);
+            const ymd = formatYmd(dateObj);
+            const machines = day.machines || [];
+            calendarReservations[ymd] = machines;
+        });
+    }
+
+    async function refreshCalendar(year, month) {
+        await loadMonthlyReservations(year, month);
+        renderCalendar(year, month);
+    }
+
+    function renderCalendar(year, month) {
+        setCalendarTitle(year, month);
+
+        const $grid = $('#calendar-grid');
+        $grid.empty();
+
+        const todayYmd = formatYmd(new Date());
+        const firstDay = new Date(year, month, 1);
+        const startDow = firstDay.getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+        const totalCells = 42;
+        const cells = [];
+
+        for (let i = 0; i < totalCells; i++) {
+            const isCurrentMonth = i >= startDow && i < startDow + daysInMonth;
+            let cellDate;
+
+            if (isCurrentMonth) {
+                const dayNumber = i - startDow + 1;
+                cellDate = new Date(year, month, dayNumber);
+            } else if (i < startDow) {
+                const dayNumber = daysInPrevMonth - (startDow - i) + 1;
+                cellDate = new Date(year, month - 1, dayNumber);
+            } else {
+                const dayNumber = i - (startDow + daysInMonth) + 1;
+                cellDate = new Date(year, month + 1, dayNumber);
+            }
+
+            const ymd = formatYmd(cellDate);
+            const classes = ['calendar-day'];
+            if (!isCurrentMonth) classes.push('is-outside');
+            if (ymd === todayYmd) classes.push('is-today');
+            if (calendarState.selectedYmd && ymd === calendarState.selectedYmd) classes.push('is-selected');
+
+            let machinesHtml = '';
+            if (isCurrentMonth && calendarReservations[ymd] && calendarReservations[ymd].length > 0) {
+                const machines = calendarReservations[ymd];
+                machinesHtml = machines.map(m => {
+                    const times = (m.timeSlots || []).join(' / ');
+                    return `
+                        <div class="calendar-machine-pill"
+                             data-date="${ymd}"
+                             data-name="${m.machineName}"
+                             data-times="${times}">
+                            ${m.machineName}
+                        </div>
+                    `;
+                }).join('');
+                machinesHtml = `<div class="calendar-day-machines">${machinesHtml}</div>`;
+            }
+
+            const dayHtml = `
+                <div class="${classes.join(' ')}" data-ymd="${ymd}">
+                    <div class="calendar-day-number">${cellDate.getDate()}</div>
+                    ${machinesHtml}
+                </div>
+            `;
+            cells.push(dayHtml);
+        }
+
+        $grid.append(cells.join(''));
+    }
+
+    $('.header-actions .btn-primary').on('click', function() {
+        openCalendarModal();
+    });
+
+    $('#calendar-back-btn').on('click', function(e) {
+        e.preventDefault();
+        closeCalendarModal();
+    });
+
+    $calendarModal.on('click', function(event) {
+        if ($(event.target).is($calendarModal)) {
+            closeCalendarModal();
+        }
+    });
+
+    $('#calendar-prev-btn').on('click', async function() {
+        calendarState.month -= 1;
+        if (calendarState.month < 0) {
+            calendarState.month = 11;
+            calendarState.year -= 1;
+        }
+        await refreshCalendar(calendarState.year, calendarState.month);
+    });
+
+    $('#calendar-next-btn').on('click', async function() {
+        calendarState.month += 1;
+        if (calendarState.month > 11) {
+            calendarState.month = 0;
+            calendarState.year += 1;
+        }
+        await refreshCalendar(calendarState.year, calendarState.month);
+    });
+
+    $('#calendar-today-btn').on('click', async function() {
+        const now = new Date();
+        calendarState.year = now.getFullYear();
+        calendarState.month = now.getMonth();
+        calendarState.selectedYmd = formatYmd(now);
+        await refreshCalendar(calendarState.year, calendarState.month);
+    });
+
+    $(document).on('click', '#calendar-grid .calendar-day', function() {
+        const $cell = $(this);
+        if ($cell.hasClass('is-outside')) return;
+        calendarState.selectedYmd = $cell.data('ymd');
+        $('#calendar-grid .calendar-day').removeClass('is-selected');
+        $cell.addClass('is-selected');
+    });
+
+    $(document).on('click', '.calendar-machine-pill', function(event) {
+        event.stopPropagation();
+        const date = $(this).data('date');
+        const name = $(this).data('name');
+        const times = ($(this).data('times') || '').toString();
+        const message = times
+            ? `${date} ${name} 已预约时间段：\n${times}`
+            : `${date} ${name} 当前无时间段数据`;
+        alert(message);
+    });
+
+    const $restorationModal = $('#restoration-modal');
+    const restorationState = {
+        year: new Date().getFullYear(),
+        month: new Date().getMonth(),
+        selectedYmd: null
+    };
+
+    function openRestorationModal() {
+        $restorationModal.addClass('visible');
+        $('body').css('overflow', 'hidden');
+        const now = new Date();
+        restorationState.year = now.getFullYear();
+        restorationState.month = now.getMonth();
+        restorationState.selectedYmd = null;
+        renderRestorationCalendar(restorationState.year, restorationState.month);
+        loadRestorationMachines();
+    }
+
+    function closeRestorationModal() {
+        $restorationModal.removeClass('visible');
+        $('body').css('overflow', '');
+    }
+
+    function setRestorationCalendarTitle(year, month) {
+        const mm = String(month + 1).padStart(2, '0');
+        $('#restoration-calendar-title').text(`${year}年${mm}月`);
+    }
+
+    function renderRestorationCalendar(year, month) {
+        setRestorationCalendarTitle(year, month);
+
+        const $grid = $('#restoration-calendar-grid');
+        $grid.empty();
+
+        const todayYmd = formatYmd(new Date());
+        const firstDay = new Date(year, month, 1);
+        const startDow = firstDay.getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+        const totalCells = 42;
+        const cells = [];
+
+        for (let i = 0; i < totalCells; i++) {
+            const isCurrentMonth = i >= startDow && i < startDow + daysInMonth;
+            let cellDate;
+
+            if (isCurrentMonth) {
+                const dayNumber = i - startDow + 1;
+                cellDate = new Date(year, month, dayNumber);
+            } else if (i < startDow) {
+                const dayNumber = daysInPrevMonth - (startDow - i) + 1;
+                cellDate = new Date(year, month - 1, dayNumber);
+            } else {
+                const dayNumber = i - (startDow + daysInMonth) + 1;
+                cellDate = new Date(year, month + 1, dayNumber);
+            }
+
+            const ymd = formatYmd(cellDate);
+            const classes = ['calendar-day'];
+            if (!isCurrentMonth) classes.push('is-outside');
+            if (ymd === todayYmd) classes.push('is-today');
+            if (restorationState.selectedYmd && ymd === restorationState.selectedYmd) classes.push('is-selected');
+
+            const dayHtml = `
+                <div class="${classes.join(' ')}" data-ymd="${ymd}">
+                    <div class="calendar-day-number">${cellDate.getDate()}</div>
+                </div>
+            `;
+            cells.push(dayHtml);
+        }
+
+        $grid.append(cells.join(''));
+    }
+
+    async function loadRestorationMachines() {
+        try {
+            const response = await axios.get('/Machine/GetAllMachines');
+            const machines = response.data || [];
+            const $list = $('#restoration-machine-list');
+            $list.empty();
+
+            if (!machines || machines.length === 0) {
+                $list.append('<p style="text-align: center; padding: 10px;">数据库中暂无设备数据</p>');
+                return;
+            }
+
+            machines.forEach(machine => {
+                const item = `
+                    <label>
+                        <input type="checkbox" value="${machine.id}" data-name="${machine.name}">
+                        ${machine.name}
+                    </label>
+                `;
+                $list.append(item);
+            });
+        } catch (error) {
+            console.error('加载复原设备列表失败:', error);
+        }
+    }
+
+    $('.header-actions .btn-purple').on('click', function() {
+        openRestorationModal();
+    });
+
+    $('#restoration-back-btn').on('click', function(e) {
+        e.preventDefault();
+        closeRestorationModal();
+    });
+
+    $restorationModal.on('click', function(event) {
+        if ($(event.target).is($restorationModal)) {
+            closeRestorationModal();
+        }
+    });
+
+    $('#restoration-calendar-prev').on('click', function() {
+        restorationState.month -= 1;
+        if (restorationState.month < 0) {
+            restorationState.month = 11;
+            restorationState.year -= 1;
+        }
+        renderRestorationCalendar(restorationState.year, restorationState.month);
+    });
+
+    $('#restoration-calendar-next').on('click', function() {
+        restorationState.month += 1;
+        if (restorationState.month > 11) {
+            restorationState.month = 0;
+            restorationState.year += 1;
+        }
+        renderRestorationCalendar(restorationState.year, restorationState.month);
+    });
+
+    $('#restoration-calendar-today').on('click', function() {
+        const now = new Date();
+        restorationState.year = now.getFullYear();
+        restorationState.month = now.getMonth();
+        restorationState.selectedYmd = formatYmd(now);
+        renderRestorationCalendar(restorationState.year, restorationState.month);
+    });
+
+    $(document).on('click', '#restoration-calendar-grid .calendar-day', function() {
+        const $cell = $(this);
+        if ($cell.hasClass('is-outside')) return;
+        restorationState.selectedYmd = $cell.data('ymd');
+        $('#restoration-calendar-grid .calendar-day').removeClass('is-selected');
+        $cell.addClass('is-selected');
+    });
+
+    $('#restoration-reset-btn').on('click', function() {
+        const form = $('#restoration-form')[0];
+        if (form) {
+            form.reset();
+        }
+        $('#restoration-machine-list input[type="checkbox"]').prop('checked', false);
+    });
+
+    $('#restoration-form').on('submit', function(e) {
+        e.preventDefault();
+
+        const date = $('#restoration-date').val();
+        const userName = $('#restoration-user-name').val();
+        const machines = $('#restoration-machine-list input[type="checkbox"]:checked').map(function() {
+            return {
+                id: $(this).val(),
+                name: $(this).data('name') || ''
+            };
+        }).get();
+
+        if (!date || !userName) {
+            alert('请填写复原日期和使用人姓名');
+            return;
+        }
+
+        if (!machines || machines.length === 0) {
+            alert('请至少选择一个使用的设备');
+            return;
+        }
+
+        const requiredRadioNames = [
+            'restoration-software',
+            'restoration-nozzle',
+            'restoration-network',
+            'restoration-home',
+            'restoration-voltage'
+        ];
+
+        for (let i = 0; i < requiredRadioNames.length; i++) {
+            const name = requiredRadioNames[i];
+            if (!$(`input[name="${name}"]:checked`).length) {
+                alert('请完成所有带*号的复原确认项');
+                return;
+            }
+        }
+
+        const checks = {
+            software: $('input[name="restoration-software"]:checked').val() === 'true',
+            nozzle: $('input[name="restoration-nozzle"]:checked').val() === 'true',
+            network: $('input[name="restoration-network"]:checked').val() === 'true',
+            home: $('input[name="restoration-home"]:checked').val() === 'true',
+            voltage: $('input[name="restoration-voltage"]:checked').val() === 'true',
+            tool: $('input[name="restoration-tool"]:checked').val() === 'true',
+            document: $('input[name="restoration-document"]:checked').val() === 'true'
+        };
+
+        const payload = {
+            date,
+            userName,
+            machines,
+            checks,
+            problems: $('#restoration-problems').val(),
+            notes: $('#restoration-notes').val()
+        };
+
+        console.log('提交复原记录:', payload);
+        alert('复原记录提交成功（当前为前端示例保存，尚未接入后端）。');
+
+        const form = $('#restoration-form')[0];
+        if (form) {
+            form.reset();
+        }
+        $('#restoration-machine-list input[type="checkbox"]').prop('checked', false);
     });
 });

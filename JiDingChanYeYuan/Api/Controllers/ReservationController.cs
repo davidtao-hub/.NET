@@ -104,6 +104,13 @@ namespace JiDingChanYeYuan.Api.Controllers
             return Ok(conflicts);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> GetMonthlyCalendar(int year, int month)
+        {
+            var data = await _reservationAppService.GetMonthlyReservationsAsync(year, month);
+            return Ok(data);
+        }
+
 
     }
 }

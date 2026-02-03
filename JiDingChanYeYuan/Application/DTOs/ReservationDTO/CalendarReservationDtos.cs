@@ -1,0 +1,19 @@
+using System;
+using System.Collections.Generic;
+
+namespace JiDingChanYeYuan.Application.DTOs.ReservationDTO
+{
+    public class CalendarDayReservationDto
+    {
+        public DateTime Date { get; set; }
+        public List<CalendarMachineReservationsDto> Machines { get; set; } = new List<CalendarMachineReservationsDto>();
+    }
+
+    public class CalendarMachineReservationsDto
+    {
+        public int MachineId { get; set; }
+        public string MachineName { get; set; }
+        public List<string> TimeSlots { get; set; } = new List<string>();
+    }
+}
+
