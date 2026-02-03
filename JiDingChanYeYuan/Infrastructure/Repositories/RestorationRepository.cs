@@ -78,6 +78,26 @@ namespace JiDingChanYeYuan.Infrastructure.Repositories
             return await _dbContext.Machines.Where(m => m.Id == id).ToListAsync();
         }
 
+        public async Task<List<DateTime>> GetRestorationDatesByMonthAsync(int year, int month)
+        {
+            return await _dbContext.Restorations
+                .Where(r => r.RestorationDate.Year == year && r.RestorationDate.Month == month)
+                .Select(r => r.RestorationDate.Date)
+                .Distinct()
+                .OrderBy(d => d)
+                .ToListAsync();
+        }
+
+        public async Task<List<Restoration>> GetByDateAsync(DateTime date)
+        {
+            var day = date.Date;
+            return await _dbContext.Restorations
+                .Include(r => r.Machines)
+                .Where(r => r.RestorationDate.Date == day)
+                .OrderBy(r => r.CreatedAt)
+                .ToListAsync();
+        }
+
         /// <summary>
         /// 保存所有更改
         /// </summary>

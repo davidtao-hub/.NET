@@ -23,12 +23,19 @@ namespace JiDingChanYeYuan.Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateAsync(CreateRestoration restoration)
         {
-            var result = await _restorationAppService.Add(restoration);
-            if (!result)
+            try
             {
-                return BadRequest("创建复原信息失败");
+                var result = await _restorationAppService.Add(restoration);
+                if (!result)
+                {
+                    return BadRequest("创建复原信息失败：数据库保存失败");
+                }
+                return Ok();
             }
-            return Ok();
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"服务器内部错误：{ex.Message}");
+            }
         }
 
         /// <summary>
@@ -78,6 +85,34 @@ namespace JiDingChanYeYuan.Api.Controllers
                 return NotFound("复原信息不存在");
             }
             return Ok(restoration);
+        }
+
+        /// <summary>
+        /// 查询指定月份中哪些日期存在复原记录
+        /// </summary>
+        /// <param name="year">年份</param>
+        /// <param name="month">月份（1-12）</param>
+        [HttpGet]
+        public async Task<IActionResult> GetMonthlyDays(int year, int month)
+        {
+            if (year <= 0 || month < 1 || month > 12)
+            {
+                return BadRequest("年月参数不合法");
+            }
+
+            var days = await _restorationAppService.GetRestorationDaysOfMonthAsync(year, month);
+            return Ok(days);
+        }
+
+        /// <summary>
+        /// 查询指定日期的复原记录列表
+        /// </summary>
+        /// <param name="date">日期（yyyy-MM-dd）</param>
+        [HttpGet]
+        public async Task<IActionResult> GetByDate(DateTime date)
+        {
+            var list = await _restorationAppService.GetByDateAsync(date);
+            return Ok(list);
         }
     }
 }

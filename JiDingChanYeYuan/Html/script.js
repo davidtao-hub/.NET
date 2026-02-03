@@ -492,6 +492,12 @@ $(document).ready(function() {
 
     $(document).on('click', '.calendar-machine-pill', function(event) {
         event.stopPropagation();
+        
+        // 如果点击的是复原记录的 pill，则不执行此逻辑，交给下面的 .restoration-pill 处理
+        if ($(this).hasClass('restoration-pill')) {
+            return;
+        }
+
         const date = $(this).data('date');
         const name = $(this).data('name');
         const times = ($(this).data('times') || '').toString();
@@ -508,16 +514,35 @@ $(document).ready(function() {
         selectedYmd: null
     };
 
-    function openRestorationModal() {
+    async function openRestorationModal() {
         $restorationModal.addClass('visible');
         $('body').css('overflow', 'hidden');
+        
+        // 重置为第一个标签页
+        $('.restoration-tabs .tab-btn').removeClass('active');
+        $('.restoration-tabs .tab-btn[data-restoration-tab="restoration-calendar-tab"]').addClass('active');
+        $('.restoration-content .tab-pane').removeClass('active');
+        $('#restoration-calendar-tab').addClass('active');
+
         const now = new Date();
         restorationState.year = now.getFullYear();
         restorationState.month = now.getMonth();
         restorationState.selectedYmd = null;
-        renderRestorationCalendar(restorationState.year, restorationState.month);
+        await refreshRestorationCalendar(restorationState.year, restorationState.month);
         loadRestorationMachines();
     }
+
+    // 复原管理标签页切换
+    $(document).on('click', '.restoration-tabs .tab-btn', function() {
+        const tabId = $(this).data('restoration-tab');
+        if (!tabId) return;
+
+        $('.restoration-tabs .tab-btn').removeClass('active');
+        $(this).addClass('active');
+
+        $('.restoration-content .tab-pane').removeClass('active');
+        $('#' + tabId).addClass('active');
+    });
 
     function closeRestorationModal() {
         $restorationModal.removeClass('visible');
@@ -527,6 +552,24 @@ $(document).ready(function() {
     function setRestorationCalendarTitle(year, month) {
         const mm = String(month + 1).padStart(2, '0');
         $('#restoration-calendar-title').text(`${year}年${mm}月`);
+    }
+
+    async function refreshRestorationCalendar(year, month) {
+        await loadRestorationDays(year, month);
+        renderRestorationCalendar(year, month);
+    }
+
+    let restorationDays = {};
+
+    async function loadRestorationDays(year, month) {
+        restorationDays = {};
+        const response = await axios.get(`/Restoration/GetMonthlyDays?year=${year}&month=${month + 1}`);
+        const list = response.data || [];
+        list.forEach(d => {
+            const dateObj = new Date(d);
+            const ymd = formatYmd(dateObj);
+            restorationDays[ymd] = true;
+        });
     }
 
     function renderRestorationCalendar(year, month) {
@@ -564,10 +607,14 @@ $(document).ready(function() {
             if (!isCurrentMonth) classes.push('is-outside');
             if (ymd === todayYmd) classes.push('is-today');
             if (restorationState.selectedYmd && ymd === restorationState.selectedYmd) classes.push('is-selected');
-
+            const hasRestoration = isCurrentMonth && restorationDays[ymd];
+            const badgeHtml = hasRestoration
+                ? '<div class="calendar-day-machines"><div class="calendar-machine-pill restoration-pill" data-date="' + ymd + '">已复原</div></div>'
+                : '';
             const dayHtml = `
                 <div class="${classes.join(' ')}" data-ymd="${ymd}">
                     <div class="calendar-day-number">${cellDate.getDate()}</div>
+                    ${badgeHtml}
                 </div>
             `;
             cells.push(dayHtml);
@@ -617,30 +664,30 @@ $(document).ready(function() {
         }
     });
 
-    $('#restoration-calendar-prev').on('click', function() {
+    $('#restoration-calendar-prev').on('click', async function() {
         restorationState.month -= 1;
         if (restorationState.month < 0) {
             restorationState.month = 11;
             restorationState.year -= 1;
         }
-        renderRestorationCalendar(restorationState.year, restorationState.month);
+        await refreshRestorationCalendar(restorationState.year, restorationState.month);
     });
 
-    $('#restoration-calendar-next').on('click', function() {
+    $('#restoration-calendar-next').on('click', async function() {
         restorationState.month += 1;
         if (restorationState.month > 11) {
             restorationState.month = 0;
             restorationState.year += 1;
         }
-        renderRestorationCalendar(restorationState.year, restorationState.month);
+        await refreshRestorationCalendar(restorationState.year, restorationState.month);
     });
 
-    $('#restoration-calendar-today').on('click', function() {
+    $('#restoration-calendar-today').on('click', async function() {
         const now = new Date();
         restorationState.year = now.getFullYear();
         restorationState.month = now.getMonth();
         restorationState.selectedYmd = formatYmd(now);
-        renderRestorationCalendar(restorationState.year, restorationState.month);
+        await refreshRestorationCalendar(restorationState.year, restorationState.month);
     });
 
     $(document).on('click', '#restoration-calendar-grid .calendar-day', function() {
@@ -659,8 +706,12 @@ $(document).ready(function() {
         $('#restoration-machine-list input[type="checkbox"]').prop('checked', false);
     });
 
-    $('#restoration-form').on('submit', function(e) {
+    $('#restoration-form').on('submit', async function(e) {
         e.preventDefault();
+
+        const $btn = $(this).find('button[type="submit"]');
+        const originalText = $btn.text();
+        $btn.prop('disabled', true).text('提交中...');
 
         const date = $('#restoration-date').val();
         const userName = $('#restoration-user-name').val();
@@ -673,11 +724,13 @@ $(document).ready(function() {
 
         if (!date || !userName) {
             alert('请填写复原日期和使用人姓名');
+            $btn.prop('disabled', false).text(originalText);
             return;
         }
 
         if (!machines || machines.length === 0) {
             alert('请至少选择一个使用的设备');
+            $btn.prop('disabled', false).text(originalText);
             return;
         }
 
@@ -686,13 +739,16 @@ $(document).ready(function() {
             'restoration-nozzle',
             'restoration-network',
             'restoration-home',
-            'restoration-voltage'
+            'restoration-voltage',
+            'restoration-tool',
+            'restoration-document'
         ];
 
         for (let i = 0; i < requiredRadioNames.length; i++) {
             const name = requiredRadioNames[i];
             if (!$(`input[name="${name}"]:checked`).length) {
                 alert('请完成所有带*号的复原确认项');
+                $btn.prop('disabled', false).text(originalText);
                 return;
             }
         }
@@ -708,21 +764,99 @@ $(document).ready(function() {
         };
 
         const payload = {
-            date,
             userName,
-            machines,
-            checks,
-            problems: $('#restoration-problems').val(),
-            notes: $('#restoration-notes').val()
+            restorationDate: date,
+            softwareSystemRetrun: checks.software,
+            nozzleRetrun: checks.nozzle,
+            networkCableRetrun: checks.network,
+            homeAppliancesRetrun: checks.home,
+            voltageStabilizerRetrun: checks.voltage,
+            toolRetrun: checks.tool,
+            documentFilling: checks.document,
+            problemsFound: $('#restoration-problems').val(),
+            notes: $('#restoration-notes').val(),
+            machineId: machines.map(m => parseInt(m.id, 10)),
+            employeeId: 0
         };
 
-        console.log('提交复原记录:', payload);
-        alert('复原记录提交成功（当前为前端示例保存，尚未接入后端）。');
-
-        const form = $('#restoration-form')[0];
-        if (form) {
-            form.reset();
+        try {
+            await axios.post('/Restoration/Create', payload);
+            alert('复原记录提交成功');
+            const form = $('#restoration-form')[0];
+            if (form) {
+                form.reset();
+            }
+            $('#restoration-machine-list input[type="checkbox"]').prop('checked', false);
+            const d = new Date(date);
+            restorationState.year = d.getFullYear();
+            restorationState.month = d.getMonth();
+            restorationState.selectedYmd = formatYmd(d);
+            await refreshRestorationCalendar(restorationState.year, restorationState.month);
+            
+            // 提交成功后切换回日历标签页
+            $('.restoration-tabs .tab-btn[data-restoration-tab="restoration-calendar-tab"]').click();
+        } catch (error) {
+            console.error('提交复原记录失败:', error);
+            let msg = '提交失败';
+            if (error.response) {
+                // 后端返回了错误响应
+                if (typeof error.response.data === 'string') {
+                    msg = error.response.data;
+                } else if (error.response.data && error.response.data.title) {
+                    msg = error.response.data.title;
+                } else if (error.response.data && error.response.data.errors) {
+                    // 处理 ASP.NET Core 验证错误
+                    const errors = error.response.data.errors;
+                    msg = Object.keys(errors).map(key => `${key}: ${errors[key].join(', ')}`).join('\n');
+                } else {
+                    msg = JSON.stringify(error.response.data);
+                }
+            } else {
+                msg = error.message || '网络请求失败，请检查后端服务是否运行';
+            }
+            alert('提交复原记录失败：\n' + msg);
+        } finally {
+            $btn.prop('disabled', false).text(originalText);
         }
-        $('#restoration-machine-list input[type="checkbox"]').prop('checked', false);
+    });
+
+    $(document).on('click', '.restoration-pill', async function(event) {
+        event.stopPropagation();
+        const date = $(this).data('date');
+        try {
+            const response = await axios.get(`/Restoration/GetByDate?date=${encodeURIComponent(date)}`);
+            const list = response.data || [];
+            if (!list.length) {
+                alert(`${date} 暂无复原记录`);
+                return;
+            }
+
+            const messages = list.map((item, index) => {
+                const machines = (item.machines || []).map(m => m.name).join('、');
+                const check = (val) => val ? '√ 是' : '× 否';
+                
+                let msg = `记录 ${index + 1}：\n`;
+                msg += `使用人：${item.userName || '未知'}\n`;
+                msg += `使用设备：${machines || '无'}\n`;
+                msg += `--------------------------\n`;
+                msg += `[复原确认项]\n`;
+                msg += `1. 软件系统设定回复：${check(item.softwareSystemRetrun)}\n`;
+                msg += `2. 吸嘴归位：${check(item.nozzleRetrun)}\n`;
+                msg += `3. 网线异动回复：${check(item.networkCableRetrun)}\n`;
+                msg += `4. 电脑/空压机/空调归位：${check(item.homeAppliancesRetrun)}\n`;
+                msg += `5. 稳压器/门窗灯：${check(item.voltageStabilizerRetrun)}\n`;
+                msg += `6. 工具归位整理：${check(item.toolRetrun)}\n`;
+                msg += `7. 使用文档填写：${check(item.documentFilling)}\n`;
+                msg += `--------------------------\n`;
+                msg += `发现问题：${item.problemsFound || '无'}\n`;
+                msg += `其他备注：${item.notes || '无'}\n`;
+                return msg;
+            });
+
+            alert(`${date} 复原详细记录：\n\n${messages.join('\n\n==========================\n\n')}`);
+        } catch (error) {
+            console.error('获取指定日期复原记录失败:', error);
+            alert('获取复原记录失败，请稍后重试');
+        }
     });
 });

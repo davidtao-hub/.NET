@@ -1,4 +1,4 @@
-﻿using JiDingChanYeYuan.DoMain.Entities;
+using JiDingChanYeYuan.DoMain.Entities;
 
 namespace JiDingChanYeYuan.DoMain.Interface
 {
@@ -58,6 +58,19 @@ namespace JiDingChanYeYuan.DoMain.Interface
         /// <param name="id">复原记录的主键ID</param>
         /// <returns>所有关联的机器的集合</returns>
         Task<IEnumerable<Machine>> GetMachines(int id);
+
+        /// <summary>
+        /// 获取指定月份内所有复原记录日期
+        /// </summary>
+        /// <param name="year">年份</param>
+        /// <param name="month">月份（1-12）</param>
+        Task<List<DateTime>> GetRestorationDatesByMonthAsync(int year, int month);
+
+        /// <summary>
+        /// 获取指定日期的复原记录
+        /// </summary>
+        /// <param name="date">日期</param>
+        Task<List<Restoration>> GetByDateAsync(DateTime date);
 
     }
 }

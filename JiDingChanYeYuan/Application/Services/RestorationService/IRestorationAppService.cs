@@ -39,5 +39,15 @@ namespace JiDingChanYeYuan.Application.Services.RestorationService
         /// <returns>指定主键ID的复原记录实体</returns>
         Task<CreateRestoration> GetById(int id);
 
+        /// <summary>
+        /// 查询指定月份的复原记录是否存在（仅返回有记录的日期）
+        /// </summary>
+        Task<List<DateTime>> GetRestorationDaysOfMonthAsync(int year, int month);
+
+        /// <summary>
+        /// 查询指定日期的复原记录列表
+        /// </summary>
+        Task<List<Restoration>> GetByDateAsync(DateTime date);
+
     }
 }

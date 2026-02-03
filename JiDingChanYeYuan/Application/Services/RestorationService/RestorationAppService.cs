@@ -30,8 +30,17 @@ namespace JiDingChanYeYuan.Application.Services.RestorationService
             foreach (var machineId in dto.MachineId)
             {
                 var machine = await _machineRepository.GetByIdAsync(machineId);
-                machines.Add(machine);
+                if (machine != null)
+                {
+                    machines.Add(machine);
+                }
             }
+
+            if (machines.Count == 0)
+            {
+                throw new Exception("关联的机器不能为空或机器不存在");
+            }
+
             Employee? employee = null;
             if (dto.EmployeeId > 0)
             {
@@ -50,8 +59,8 @@ namespace JiDingChanYeYuan.Application.Services.RestorationService
                 dto.VoltageStabilizerRetrun,
                 dto.ToolRetrun,
                 dto.DocumentFilling,
-                dto.ProblemsFound,
-                dto.Notes
+                dto.ProblemsFound ?? "无",
+                dto.Notes ?? ""
             );
             await _restorationRepository.Add(restoration);
             return await _restorationRepository.SaveChanges();
@@ -151,6 +160,16 @@ namespace JiDingChanYeYuan.Application.Services.RestorationService
                 ProblemsFound = restoration.ProblemsFound,
                 Notes = restoration.Notes
             };
+        }
+
+        public async Task<List<DateTime>> GetRestorationDaysOfMonthAsync(int year, int month)
+        {
+            return await _restorationRepository.GetRestorationDatesByMonthAsync(year, month);
+        }
+
+        public async Task<List<Restoration>> GetByDateAsync(DateTime date)
+        {
+            return await _restorationRepository.GetByDateAsync(date);
         }
 
     }

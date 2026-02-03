@@ -9,6 +9,7 @@ using JiDingChanYeYuan.DoMain.Interface;
 using JiDingChanYeYuan.Infrastructure.Data;
 using JiDingChanYeYuan.Infrastructure.Repositories;
 
+using System.Text.Json.Serialization;
 using Microsoft.Extensions.FileProviders;
 
 namespace JiDingChanYeYuan
@@ -19,7 +20,12 @@ namespace JiDingChanYeYuan
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            builder.Services.AddControllers();
+            builder.Services.AddControllers()
+                .AddJsonOptions(options =>
+                {
+                    options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+                    options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
+                });
 
             // 1. 添加 CORS 策略，允许前端跨域请求
             builder.Services.AddCors(options =>
