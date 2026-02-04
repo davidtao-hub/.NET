@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 
 namespace JiDingChanYeYuan.DoMain.Entities
 {
@@ -53,14 +53,14 @@ namespace JiDingChanYeYuan.DoMain.Entities
         /// 默认机器初始状态为-可预约
         /// </summary>
         /// <param name="name">机器名称</param>
-        public Machine(string name)
+        public Machine(string name, string status = "可预约")
         {
             if (string.IsNullOrEmpty(name))
             {
                 throw new Exception("机器名称请正确填写");
             }
             Name = name;
-            Status = "可预约";
+            Status = status;
         }
 
         /// <summary>

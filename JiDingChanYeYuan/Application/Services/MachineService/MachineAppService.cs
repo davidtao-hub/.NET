@@ -28,11 +28,7 @@ namespace JiDingChanYeYuan.Application.Services.MachineService
         /// <returns>异步任务，返回创建结果（成功/失败）</returns>
         public async Task<bool> CreateMachine(CreateMachineDTO createMachineDTO)
         {
-            var machine = new Machine(createMachineDTO.Name);
-            if (!string.IsNullOrEmpty(createMachineDTO.Status))
-            {
-                machine.ReviseMachineStatus(createMachineDTO.Status);
-            }
+            var machine = new Machine(createMachineDTO.Name, createMachineDTO.Status ?? "可预约");
             
             await _machineRepository.AddAsync(machine);
             return await _machineRepository.SaveChangesAsync();
