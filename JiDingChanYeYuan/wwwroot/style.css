@@ -78,6 +78,7 @@ header h1 {
 .btn-primary { background-color: var(--primary-color); }
 .btn-purple { background-color: var(--purple-color); }
 .btn-orange { background-color: var(--orange-color); }
+.btn-info { background-color: #17a2b8; }
 
 
 .machine-grid {
@@ -780,5 +781,122 @@ textarea:focus {
 .btn-cancel:hover {
     background: #e2e8f0;
     color: #475569;
+}
+
+/* 记录管理模态框特有样式 */
+.record-mgmt-content {
+    max-width: 900px;
+}
+
+/* 统计栏样式 */
+.record-stats-bar {
+    display: flex;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.stat-item {
+    flex: 1;
+    background: var(--card-bg-color);
+    padding: 1.25rem;
+    border-radius: var(--border-radius);
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+}
+
+.stat-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+    border-color: var(--primary-color);
+}
+
+.stat-item.active {
+    border-color: var(--primary-color);
+    background: rgba(74, 144, 226, 0.05);
+    box-shadow: 0 4px 12px rgba(74, 144, 226, 0.1);
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: var(--text-color-light);
+    font-weight: 500;
+}
+
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+/* 记录列表容器 */
+.record-list-container {
+    background: var(--card-bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    min-height: 300px;
+    max-height: 500px;
+    overflow-y: auto;
+    padding: 1rem;
+}
+
+.record-item {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.2s;
+}
+
+.record-item:last-child {
+    border-bottom: none;
+}
+
+.record-item:hover {
+    background-color: #f8f9fa;
+}
+
+.record-item-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.record-item-title {
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.record-item-status {
+    font-size: 0.8rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 1rem;
+    color: white;
+}
+
+.status-unrestored, .status-unreturned { background-color: var(--warning-color); }
+.status-restored, .status-returned { background-color: var(--status-available); }
+
+.record-item-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--text-color-light);
+}
+
+.record-detail-item i {
+    width: 1.2rem;
+    text-align: center;
+    margin-right: 0.3rem;
+}
+
+/* 记录管理标签页激活样式 - 使用 Info 颜色 (Teal) */
+.record-mgmt-content .tab-btn.active {
+    background: #17a2b8;
+    box-shadow: 0 4px 12px rgba(23, 162, 184, 0.3);
 }
 

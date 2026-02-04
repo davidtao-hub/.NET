@@ -104,10 +104,16 @@ $(document).ready(function() {
 
     // --- 5. 机台管理蒙版逻辑 ---
     const $mgmtModal = $('#mgmt-modal');
+    const $recordMgmtModal = $('#record-mgmt-modal');
 
     // 点击机台管理按钮
     $('.btn-orange').on('click', function() {
         openMgmtModal();
+    });
+
+    // 点击记录管理按钮
+    $('#record-mgmt-btn').on('click', function() {
+        openRecordMgmtModal();
     });
 
     // 统一处理模态框中的标签页切换
@@ -162,8 +168,113 @@ $(document).ready(function() {
         loadHomeMachines();
     }
 
+    // --- 记录管理逻辑 ---
+    function openRecordMgmtModal() {
+        $recordMgmtModal.addClass('visible');
+        $('body').css('overflow', 'hidden');
+        // 初始化标签页
+        $recordMgmtModal.find('.tab-btn').removeClass('active').first().addClass('active');
+        $recordMgmtModal.find('.tab-pane').removeClass('active').first().addClass('active');
+        // 加载初始数据（前端演示）
+        updateRecordStats();
+        loadRecordList('damage', 'all');
+        loadRecordList('borrow', 'all');
+    }
+
+    function closeRecordMgmtModal() {
+        $recordMgmtModal.removeClass('visible');
+        $('body').css('overflow', '');
+    }
+
+    // 更新统计数据（前端演示）
+    function updateRecordStats() {
+        // 这里后续可以改为从后端获取真实数据
+        $('#damage-total-count').text('5');
+        $('#damage-unrestored-count').text('3');
+        $('#damage-restored-count').text('2');
+
+        $('#borrow-total-count').text('4');
+        $('#borrow-unreturned-count').text('1');
+        $('#borrow-returned-count').text('3');
+    }
+
+    // 加载记录列表（前端演示）
+    function loadRecordList(type, filter) {
+        const $list = type === 'damage' ? $('#damage-record-list') : $('#borrow-record-list');
+        $list.empty();
+
+        // 模拟数据
+        const damageData = [
+            { id: 1, machine: '机台 A', part: '电机', status: '未还原', reporter: '张三', date: '2024-03-20' },
+            { id: 2, machine: '机台 B', part: '感应器', status: '已还原', reporter: '李四', date: '2024-03-19' },
+            { id: 3, machine: '机台 C', part: '传送带', status: '未还原', reporter: '王五', date: '2024-03-18' },
+        ];
+
+        const borrowData = [
+            { id: 1, machine: '机台 D', part: '螺丝刀', status: '未归还', borrower: '赵六', date: '2024-03-20' },
+            { id: 2, machine: '机台 E', part: '扳手', status: '已归还', borrower: '钱七', date: '2024-03-19' },
+        ];
+
+        const data = type === 'damage' ? damageData : borrowData;
+        const filteredData = filter === 'all' ? data : data.filter(item => {
+            if (type === 'damage') {
+                return filter === 'unrestored' ? item.status === '未还原' : item.status === '已还原';
+            } else {
+                return filter === 'unreturned' ? item.status === '未归还' : item.status === '已归还';
+            }
+        });
+
+        if (filteredData.length === 0) {
+            $list.append('<p style="text-align: center; color: var(--text-color-light); padding: 2rem;">暂无相关记录</p>');
+            return;
+        }
+
+        filteredData.forEach(item => {
+            const statusClass = (item.status === '未还原' || item.status === '未归还') ? 
+                (type === 'damage' ? 'status-unrestored' : 'status-unreturned') : 
+                (type === 'damage' ? 'status-restored' : 'status-returned');
+            
+            let html = `
+                <div class="record-item">
+                    <div class="record-item-header">
+                        <span class="record-item-title">${item.machine} - ${item.part}</span>
+                        <span class="record-item-status ${statusClass}">${item.status}</span>
+                    </div>
+                    <div class="record-item-details">
+                        <div class="record-detail-item"><i class="fas fa-user"></i> ${type === 'damage' ? '报告人' : '借用人'}: ${type === 'damage' ? item.reporter : item.borrower}</div>
+                        <div class="record-detail-item"><i class="fas fa-calendar-alt"></i> 日期: ${item.date}</div>
+                    </div>
+                </div>
+            `;
+            $list.append(html);
+        });
+    }
+
+    // 统计项点击事件
+    $(document).on('click', '.stat-item', function() {
+        const $pane = $(this).closest('.tab-pane');
+        const type = $pane.attr('id') === 'damage-record-tab' ? 'damage' : 'borrow';
+        const filter = $(this).data('filter');
+
+        $pane.find('.stat-item').removeClass('active');
+        $(this).addClass('active');
+
+        loadRecordList(type, filter);
+    });
+
     $('.mgmt-back-btn, .mgmt-cancel-btn').on('click', function() {
         closeMgmtModal();
+    });
+
+    $('#record-mgmt-back-btn').on('click', function() {
+        closeRecordMgmtModal();
+    });
+
+    // 点击背景关闭记录管理蒙版
+    $recordMgmtModal.on('click', function(event) {
+        if ($(event.target).is($recordMgmtModal)) {
+            closeRecordMgmtModal();
+        }
     });
 
     // 加载所有机器状态

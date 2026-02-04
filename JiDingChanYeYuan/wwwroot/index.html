@@ -12,6 +12,7 @@
         <header>
             <h1>产业园预约</h1>
             <div class="header-actions">
+                <button class="btn btn-info" id="record-mgmt-btn"><i class="fas fa-list-alt"></i> 记录</button>
                 <button class="btn btn-primary"><i class="fas fa-calendar-alt"></i> 日历</button>
                 <button class="btn btn-purple"><i class="fas fa-history"></i> 报告</button>
                 <button class="btn btn-orange"><i class="fas fa-cog"></i> 機台管理</button>
@@ -322,6 +323,63 @@
                         <button type="button" class="btn btn-cancel borrow-cancel-btn">取消</button>
                     </div>
                 </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 记录管理模态框 -->
+    <div class="modal-overlay" id="record-mgmt-modal">
+        <div class="modal-content record-mgmt-content">
+            <div class="modal-header">
+                <button class="back-btn" id="record-mgmt-back-btn"><i class="fas fa-arrow-left"></i> 返回</button>
+                <h2>记录管理</h2>
+            </div>
+
+            <div class="mgmt-tabs">
+                <button class="tab-btn active" data-tab="damage-record-tab">部品损坏记录</button>
+                <button class="tab-btn" data-tab="borrow-record-tab">部品拆借记录</button>
+            </div>
+
+            <!-- 部品损坏记录标签页 -->
+            <div class="tab-pane active" id="damage-record-tab">
+                <div class="record-stats-bar">
+                    <div class="stat-item active" data-filter="all">
+                        <span class="stat-label">总记录条数</span>
+                        <span class="stat-value" id="damage-total-count">0</span>
+                    </div>
+                    <div class="stat-item" data-filter="unrestored">
+                        <span class="stat-label">未还原条数</span>
+                        <span class="stat-value" id="damage-unrestored-count">0</span>
+                    </div>
+                    <div class="stat-item" data-filter="restored">
+                        <span class="stat-label">已还原条数</span>
+                        <span class="stat-value" id="damage-restored-count">0</span>
+                    </div>
+                </div>
+                <div class="record-list-container" id="damage-record-list">
+                    <!-- 损坏记录列表将动态加载 -->
+                </div>
+            </div>
+
+            <!-- 部品拆借记录标签页 -->
+            <div class="tab-pane" id="borrow-record-tab">
+                <div class="record-stats-bar">
+                    <div class="stat-item active" data-filter="all">
+                        <span class="stat-label">总记录条数</span>
+                        <span class="stat-value" id="borrow-total-count">0</span>
+                    </div>
+                    <div class="stat-item" data-filter="unreturned">
+                        <span class="stat-label">未归还条数</span>
+                        <span class="stat-value" id="borrow-unreturned-count">0</span>
+                    </div>
+                    <div class="stat-item" data-filter="returned">
+                        <span class="stat-label">已归还条数</span>
+                        <span class="stat-value" id="borrow-returned-count">0</span>
+                    </div>
+                </div>
+                <div class="record-list-container" id="borrow-record-list">
+                    <!-- 拆借记录列表将动态加载 -->
+                </div>
             </div>
         </div>
     </div>
