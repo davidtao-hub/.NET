@@ -363,44 +363,19 @@ $(document).ready(function() {
     const calendarState = {
         year: new Date().getFullYear(),
         month: new Date().getMonth(),
-        selectedYmd: null,
-        mode: 'reservation' // 'reservation' 或 'restoration'
+        selectedYmd: null
     };
     let calendarReservations = {};
-    let restorationDays = {};
 
     async function openCalendarModal() {
         $calendarModal.addClass('visible');
         $('body').css('overflow', 'hidden');
-        
-        // 默认设置为预约日历
-        calendarState.mode = 'reservation';
-        $('.mode-btn').removeClass('active');
-        $('.mode-btn[data-mode="reservation"]').addClass('active');
-
         const now = new Date();
         calendarState.year = now.getFullYear();
         calendarState.month = now.getMonth();
         calendarState.selectedYmd = null;
         await refreshCalendar(calendarState.year, calendarState.month);
     }
-
-    // 切换日历模式
-    $('.mode-btn').on('click', async function() {
-        const newMode = $(this).data('mode');
-        if (calendarState.mode === newMode) return;
-
-        calendarState.mode = newMode;
-        $('.mode-btn').removeClass('active');
-        $(this).addClass('active');
-
-        // 清空当前数据和状态
-        calendarState.selectedYmd = null;
-        calendarReservations = {};
-        restorationDays = {};
-        
-        await refreshCalendar(calendarState.year, calendarState.month);
-    });
 
     function closeCalendarModal() {
         $calendarModal.removeClass('visible');
@@ -432,42 +407,16 @@ $(document).ready(function() {
         });
     }
 
-    async function loadRestorationDays(year, month) {
-        restorationDays = {};
-        const response = await axios.get(`/Restoration/GetMonthlyDays?year=${year}&month=${month + 1}`);
-        const list = response.data || [];
-        list.forEach(d => {
-            const dateObj = new Date(d);
-            const ymd = formatYmd(dateObj);
-            restorationDays[ymd] = true;
-        });
-    }
-
     async function refreshCalendar(year, month) {
-        const $overlay = $('#calendar-loading-overlay');
-        $overlay.css('display', 'flex');
-
-        try {
-            if (calendarState.mode === 'reservation') {
-                await loadMonthlyReservations(year, month);
-            } else {
-                await loadRestorationDays(year, month);
-            }
-            renderCalendar(year, month);
-        } catch (error) {
-            console.error("加载日历数据失败:", error);
-            alert("加载数据失败，请检查网络或后端服务。");
-        } finally {
-            $overlay.hide();
-        }
+        await loadMonthlyReservations(year, month);
+        renderCalendar(year, month);
     }
 
     function renderCalendar(year, month) {
         setCalendarTitle(year, month);
 
         const $grid = $('#calendar-grid');
-        // 保留 loading overlay，清空其他子元素
-        $grid.find('.calendar-day').remove();
+        $grid.empty();
 
         const todayYmd = formatYmd(new Date());
         const firstDay = new Date(year, month, 1);
@@ -499,40 +448,27 @@ $(document).ready(function() {
             if (ymd === todayYmd) classes.push('is-today');
             if (calendarState.selectedYmd && ymd === calendarState.selectedYmd) classes.push('is-selected');
 
-            let contentHtml = '';
-            if (isCurrentMonth) {
-                if (calendarState.mode === 'reservation') {
-                    // 预约日历逻辑
-                    if (calendarReservations[ymd] && calendarReservations[ymd].length > 0) {
-                        const machines = calendarReservations[ymd];
-                        const pills = machines.map(m => {
-                            const times = (m.timeSlots || []).join(' / ');
-                            return `
-                                <div class="calendar-machine-pill"
-                                     data-date="${ymd}"
-                                     data-name="${m.machineName}"
-                                     data-times="${times}">
-                                    ${m.machineName}
-                                </div>
-                            `;
-                        }).join('');
-                        contentHtml = `<div class="calendar-day-machines">${pills}</div>`;
-                    }
-                } else {
-                    // 复原日历逻辑
-                    if (restorationDays[ymd]) {
-                        contentHtml = `
-                            <div class="calendar-day-machines">
-                                <div class="calendar-machine-pill restoration-pill" data-date="${ymd}">已复原</div>
-                            </div>`;
-                    }
-                }
+            let machinesHtml = '';
+            if (isCurrentMonth && calendarReservations[ymd] && calendarReservations[ymd].length > 0) {
+                const machines = calendarReservations[ymd];
+                machinesHtml = machines.map(m => {
+                    const times = (m.timeSlots || []).join(' / ');
+                    return `
+                        <div class="calendar-machine-pill"
+                             data-date="${ymd}"
+                             data-name="${m.machineName}"
+                             data-times="${times}">
+                            ${m.machineName}
+                        </div>
+                    `;
+                }).join('');
+                machinesHtml = `<div class="calendar-day-machines">${machinesHtml}</div>`;
             }
 
             const dayHtml = `
                 <div class="${classes.join(' ')}" data-ymd="${ymd}">
                     <div class="calendar-day-number">${cellDate.getDate()}</div>
-                    ${contentHtml}
+                    ${machinesHtml}
                 </div>
             `;
             cells.push(dayHtml);
@@ -585,16 +521,9 @@ $(document).ready(function() {
     $(document).on('click', '#calendar-grid .calendar-day', function() {
         const $cell = $(this);
         if ($cell.hasClass('is-outside')) return;
-        
         calendarState.selectedYmd = $cell.data('ymd');
         $('#calendar-grid .calendar-day').removeClass('is-selected');
         $cell.addClass('is-selected');
-
-        // 如果是复原模式，点击日期打开添加复原记录弹窗
-        if (calendarState.mode === 'restoration') {
-            $('#restoration-date').val(calendarState.selectedYmd);
-            openRestorationForm();
-        }
     });
 
     $(document).on('click', '.calendar-machine-pill', function(event) {
@@ -615,16 +544,119 @@ $(document).ready(function() {
     });
 
     const $restorationModal = $('#restoration-modal');
+    const restorationState = {
+        year: new Date().getFullYear(),
+        month: new Date().getMonth(),
+        selectedYmd: null
+    };
 
-    async function openRestorationForm() {
+    async function openRestorationModal() {
         $restorationModal.addClass('visible');
         $('body').css('overflow', 'hidden');
+        
+        // 重置为第一个标签页
+        $('.restoration-tabs .tab-btn').removeClass('active');
+        $('.restoration-tabs .tab-btn[data-restoration-tab="restoration-calendar-tab"]').addClass('active');
+        $('.restoration-content .tab-pane').removeClass('active');
+        $('#restoration-calendar-tab').addClass('active');
+
+        const now = new Date();
+        restorationState.year = now.getFullYear();
+        restorationState.month = now.getMonth();
+        restorationState.selectedYmd = null;
+        await refreshRestorationCalendar(restorationState.year, restorationState.month);
         loadRestorationMachines();
     }
+
+    // 复原管理标签页切换
+    $(document).on('click', '.restoration-tabs .tab-btn', function() {
+        const tabId = $(this).data('restoration-tab');
+        if (!tabId) return;
+
+        $('.restoration-tabs .tab-btn').removeClass('active');
+        $(this).addClass('active');
+
+        $('.restoration-content .tab-pane').removeClass('active');
+        $('#' + tabId).addClass('active');
+    });
 
     function closeRestorationModal() {
         $restorationModal.removeClass('visible');
         $('body').css('overflow', '');
+    }
+
+    function setRestorationCalendarTitle(year, month) {
+        const mm = String(month + 1).padStart(2, '0');
+        $('#restoration-calendar-title').text(`${year}年${mm}月`);
+    }
+
+    async function refreshRestorationCalendar(year, month) {
+        await loadRestorationDays(year, month);
+        renderRestorationCalendar(year, month);
+    }
+
+    let restorationDays = {};
+
+    async function loadRestorationDays(year, month) {
+        restorationDays = {};
+        const response = await axios.get(`/Restoration/GetMonthlyDays?year=${year}&month=${month + 1}`);
+        const list = response.data || [];
+        list.forEach(d => {
+            const dateObj = new Date(d);
+            const ymd = formatYmd(dateObj);
+            restorationDays[ymd] = true;
+        });
+    }
+
+    function renderRestorationCalendar(year, month) {
+        setRestorationCalendarTitle(year, month);
+
+        const $grid = $('#restoration-calendar-grid');
+        $grid.empty();
+
+        const todayYmd = formatYmd(new Date());
+        const firstDay = new Date(year, month, 1);
+        const startDow = firstDay.getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+        const totalCells = 42;
+        const cells = [];
+
+        for (let i = 0; i < totalCells; i++) {
+            const isCurrentMonth = i >= startDow && i < startDow + daysInMonth;
+            let cellDate;
+
+            if (isCurrentMonth) {
+                const dayNumber = i - startDow + 1;
+                cellDate = new Date(year, month, dayNumber);
+            } else if (i < startDow) {
+                const dayNumber = daysInPrevMonth - (startDow - i) + 1;
+                cellDate = new Date(year, month - 1, dayNumber);
+            } else {
+                const dayNumber = i - (startDow + daysInMonth) + 1;
+                cellDate = new Date(year, month + 1, dayNumber);
+            }
+
+            const ymd = formatYmd(cellDate);
+            const classes = ['calendar-day'];
+            if (!isCurrentMonth) classes.push('is-outside');
+            if (ymd === todayYmd) classes.push('is-today');
+            if (restorationState.selectedYmd && ymd === restorationState.selectedYmd) classes.push('is-selected');
+            const hasRestoration = isCurrentMonth && restorationDays[ymd];
+            const badgeHtml = hasRestoration
+                ? '<div class="calendar-day-machines"><div class="calendar-machine-pill restoration-pill" data-date="' + ymd + '">已复原</div></div>'
+                : '';
+            const dayHtml = `
+                <div class="${classes.join(' ')}" data-ymd="${ymd}">
+                    <div class="calendar-day-number">${cellDate.getDate()}</div>
+                    ${badgeHtml}
+                </div>
+            `;
+            cells.push(dayHtml);
+        }
+
+        $grid.append(cells.join(''));
     }
 
     async function loadRestorationMachines() {
@@ -653,6 +685,10 @@ $(document).ready(function() {
         }
     }
 
+    $('.header-actions .btn-purple').on('click', function() {
+        openRestorationModal();
+    });
+
     $('#restoration-back-btn').on('click', function(e) {
         e.preventDefault();
         closeRestorationModal();
@@ -664,9 +700,46 @@ $(document).ready(function() {
         }
     });
 
-    $('#restoration-cancel-btn').on('click', function(e) {
-        e.preventDefault();
-        closeRestorationModal();
+    $('#restoration-calendar-prev').on('click', async function() {
+        restorationState.month -= 1;
+        if (restorationState.month < 0) {
+            restorationState.month = 11;
+            restorationState.year -= 1;
+        }
+        await refreshRestorationCalendar(restorationState.year, restorationState.month);
+    });
+
+    $('#restoration-calendar-next').on('click', async function() {
+        restorationState.month += 1;
+        if (restorationState.month > 11) {
+            restorationState.month = 0;
+            restorationState.year += 1;
+        }
+        await refreshRestorationCalendar(restorationState.year, restorationState.month);
+    });
+
+    $('#restoration-calendar-today').on('click', async function() {
+        const now = new Date();
+        restorationState.year = now.getFullYear();
+        restorationState.month = now.getMonth();
+        restorationState.selectedYmd = formatYmd(now);
+        await refreshRestorationCalendar(restorationState.year, restorationState.month);
+    });
+
+    $(document).on('click', '#restoration-calendar-grid .calendar-day', function() {
+        const $cell = $(this);
+        if ($cell.hasClass('is-outside')) return;
+        restorationState.selectedYmd = $cell.data('ymd');
+        $('#restoration-calendar-grid .calendar-day').removeClass('is-selected');
+        $cell.addClass('is-selected');
+    });
+
+    $('#restoration-reset-btn').on('click', function() {
+        const form = $('#restoration-form')[0];
+        if (form) {
+            form.reset();
+        }
+        $('#restoration-machine-list input[type="checkbox"]').prop('checked', false);
     });
 
     $('#restoration-form').on('submit', async function(e) {
@@ -686,7 +759,7 @@ $(document).ready(function() {
         }).get();
 
         if (!date || !userName) {
-            alert('请填写复原日期 and 使用人姓名');
+            alert('请填写复原日期和使用人姓名');
             $btn.prop('disabled', false).text(originalText);
             return;
         }
@@ -745,26 +818,30 @@ $(document).ready(function() {
         try {
             await axios.post('/Restoration/Create', payload);
             alert('复原记录提交成功');
-            
             const form = $('#restoration-form')[0];
             if (form) {
                 form.reset();
             }
             $('#restoration-machine-list input[type="checkbox"]').prop('checked', false);
+            const d = new Date(date);
+            restorationState.year = d.getFullYear();
+            restorationState.month = d.getMonth();
+            restorationState.selectedYmd = formatYmd(d);
+            await refreshRestorationCalendar(restorationState.year, restorationState.month);
             
-            // 提交成功后关闭表单并刷新日历
-            closeRestorationModal();
-            await refreshCalendar(calendarState.year, calendarState.month);
-            
+            // 提交成功后切换回日历标签页
+            $('.restoration-tabs .tab-btn[data-restoration-tab="restoration-calendar-tab"]').click();
         } catch (error) {
             console.error('提交复原记录失败:', error);
             let msg = '提交失败';
             if (error.response) {
+                // 后端返回了错误响应
                 if (typeof error.response.data === 'string') {
                     msg = error.response.data;
                 } else if (error.response.data && error.response.data.title) {
                     msg = error.response.data.title;
                 } else if (error.response.data && error.response.data.errors) {
+                    // 处理 ASP.NET Core 验证错误
                     const errors = error.response.data.errors;
                     msg = Object.keys(errors).map(key => `${key}: ${errors[key].join(', ')}`).join('\n');
                 } else {

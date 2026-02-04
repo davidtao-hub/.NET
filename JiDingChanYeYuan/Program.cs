@@ -65,7 +65,7 @@ namespace JiDingChanYeYuan
             builder.Services.AddScoped<IPartBorrowRepository, PartBorrowRepository> ();
             builder.Services.AddScoped<IPartBorrowService, PartBorrowService> ();
             builder.Services.AddScoped<IPartDamageRepository, PartDamageRepository> ();
-            builder.Services.AddScoped<IPartDamageService, PartDamageService> ();
+            builder.Services.AddScoped<IPartDamageService, PartDamageService> ();                           
 
 
             var app = builder.Build();
