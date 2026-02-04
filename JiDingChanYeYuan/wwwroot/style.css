@@ -849,6 +849,7 @@ textarea:focus {
     padding: 1rem;
     border-bottom: 1px solid var(--border-color);
     transition: background-color 0.2s;
+    user-select: none; /* 防止双击选中文本 */
 }
 
 .record-item:last-child {
@@ -857,6 +858,16 @@ textarea:focus {
 
 .record-item:hover {
     background-color: #f8f9fa;
+}
+
+.clickable-record {
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.clickable-record:hover {
+    background-color: rgba(74, 144, 226, 0.08) !important;
+    transform: scale(1.005);
 }
 
 .record-item-header {

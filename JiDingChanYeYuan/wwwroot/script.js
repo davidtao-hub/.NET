@@ -260,7 +260,11 @@ $(document).ready(function() {
                     const dateStr = item.damageDate ? new Date(item.damageDate).toLocaleDateString() : '未知';
                     
                     let html = `
-                        <div class="record-item">
+                        <div class="record-item ${!item.isRestored ? 'clickable-record' : ''}" 
+                             data-id="${item.id}" 
+                             data-type="damage" 
+                             data-restored="${item.isRestored}"
+                             title="${!item.isRestored ? '双击进行还原' : ''}">
                             <div class="record-item-header">
                                 <span class="record-item-title">${item.machineName || '未知机台'} - ${item.partName}</span>
                                 <span class="record-item-status ${statusClass}">${statusText}</span>
@@ -287,7 +291,11 @@ $(document).ready(function() {
                     const actualDateStr = item.actualReturnDate ? new Date(item.actualReturnDate).toLocaleDateString() : '未归还';
                     
                     let html = `
-                        <div class="record-item">
+                        <div class="record-item ${!item.isReturned ? 'clickable-record' : ''}" 
+                             data-id="${item.id}" 
+                             data-type="borrow" 
+                             data-returned="${item.isReturned}"
+                             title="${!item.isReturned ? '双击进行归还' : ''}">
                             <div class="record-item-header">
                                 <span class="record-item-title">${item.machineName || '未知机台'} - ${item.partName} (${item.partNumber || 'x1'})</span>
                                 <span class="record-item-status ${statusClass}">${statusText}</span>
@@ -323,6 +331,57 @@ $(document).ready(function() {
         $(this).addClass('active');
 
         loadRecordList(type, filter);
+    });
+
+    // 双击记录项进行还原/归还
+    $(document).on('dblclick', '.record-item', async function() {
+        const $item = $(this);
+        const id = $item.data('id');
+        const type = $item.data('type');
+        const isRestored = $item.data('restored');
+        const isReturned = $item.data('returned');
+
+        if (type === 'damage') {
+            if (isRestored) return;
+            
+            const restoreNotes = prompt('请输入还原备注：', '已还原');
+            if (restoreNotes !== null) {
+                try {
+                    // 调用还原 API
+                    const response = await axios.post(`/PartDamage/RestorePartDamage?id=${id}&restoreNotes=${encodeURIComponent(restoreNotes)}`);
+                    if (response.status === 200) {
+                        alert('还原成功！');
+                        // 刷新统计和列表
+                        updateRecordStats();
+                        const filter = $('.tab-pane.active .stat-item.active').data('filter') || 'all';
+                        loadRecordList('damage', filter);
+                    }
+                } catch (error) {
+                    console.error("还原失败:", error);
+                    alert('还原失败，请检查网络或后端服务');
+                }
+            }
+        } else if (type === 'borrow') {
+            if (isReturned) return;
+
+            const returnNotes = prompt('请输入归还备注：', '按期归还');
+            if (returnNotes !== null) { // 用户没有点击取消
+                try {
+                    // 调用归还 API
+                    const response = await axios.post(`/PartBorrow/ReturnPart?id=${id}&ReturnNotes=${encodeURIComponent(returnNotes)}`);
+                    if (response.status === 200) {
+                        alert('归还成功！');
+                        // 刷新统计和列表
+                        updateRecordStats();
+                        const filter = $('.tab-pane.active .stat-item.active').data('filter') || 'all';
+                        loadRecordList('borrow', filter);
+                    }
+                } catch (error) {
+                    console.error("归还失败:", error);
+                    alert('归还失败，请检查网络或后端服务');
+                }
+            }
+        }
     });
 
     $('.mgmt-back-btn, .mgmt-cancel-btn').on('click', function() {
