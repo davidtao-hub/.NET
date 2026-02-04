@@ -29,10 +29,11 @@ namespace JiDingChanYeYuan.Application.Services.MachineService
         public async Task<bool> CreateMachine(CreateMachineDTO createMachineDTO)
         {
             var machine = new Machine(createMachineDTO.Name);
-            if (machine == null)
+            if (!string.IsNullOrEmpty(createMachineDTO.Status))
             {
-                throw new Exception($"创建机器{createMachineDTO.Name}失败");
+                machine.ReviseMachineStatus(createMachineDTO.Status);
             }
+            
             await _machineRepository.AddAsync(machine);
             return await _machineRepository.SaveChangesAsync();
         }

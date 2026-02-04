@@ -111,19 +111,37 @@ $(document).ready(function() {
     });
 
     // 统一处理模态框中的标签页切换
-    $(document).on('click', '.modal-content .tab-btn', function() {
-        const $btn = $(this);
-        const tabId = $btn.data('tab');
-        const $modal = $btn.closest('.modal-content');
+    // 切换机台管理弹窗中的标签页
+    function switchMgmtTab(tabId) {
+        const $modal = $mgmtModal;
+        const $btn = $modal.find(`.tab-btn[data-tab="${tabId}"]`);
         
         $modal.find('.tab-btn').removeClass('active');
         $btn.addClass('active');
+
         $modal.find('.tab-pane').removeClass('active');
         $modal.find(`#${tabId}`).addClass('active');
 
-        // 特殊逻辑：如果是机台管理的第一个标签页，重新加载机器列表
+        // 如果切换到状态列表页，刷新数据
         if (tabId === 'status-tab') {
             loadAllMachines();
+        }
+    }
+
+    // 机台管理弹窗标签页点击事件
+    $(document).on('click', '.modal-content .tab-btn', function() {
+        const tabId = $(this).data('tab');
+        const $modal = $(this).closest('.modal-overlay');
+        
+        // 如果是机台管理弹窗，使用专门的切换函数
+        if ($modal.is($mgmtModal)) {
+            switchMgmtTab(tabId);
+        } else {
+            // 通用的标签切换逻辑
+            $modal.find('.tab-btn').removeClass('active');
+            $(this).addClass('active');
+            $modal.find('.tab-pane').removeClass('active');
+            $modal.find(`#${tabId}`).addClass('active');
         }
     });
 

@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace JiDingChanYeYuan.Application.DTOs.MachineDTO
 {
@@ -13,6 +13,11 @@ namespace JiDingChanYeYuan.Application.DTOs.MachineDTO
         /// 机器名称
         /// </summary>
         public string Name { get; set; }
+
+        /// <summary>
+        /// 机器状态
+        /// </summary>
+        public string Status { get; set; }
 
     }
 }
