@@ -119,6 +119,12 @@ namespace JiDingChanYeYuan.Api.Controllers
             return Ok(conflicts);
         }
 
+        /// <summary>
+        /// 获取月预约信息
+        /// </summary>
+        /// <param name="year">预约年</param>
+        /// <param name="month">预约月</param>
+        /// <returns>预约实体列表</returns>
         [HttpGet]
         public async Task<IActionResult> GetMonthlyCalendar(int year, int month)
         {

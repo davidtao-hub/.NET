@@ -165,6 +165,12 @@ namespace JiDingChanYeYuan.Application.Services.ReservationService
             return (TimeSpan.Parse(parts[0]), TimeSpan.Parse(parts[1]));
         }
 
+        /// <summary>
+        /// 获取月预约信息
+        /// </summary>
+        /// <param name="year">预约年</param>
+        /// <param name="month">预约月</param>
+        /// <returns>预约实体列表</returns>
         public async Task<List<CalendarDayReservationDto>> GetMonthlyReservationsAsync(int year, int month)
         {
             var allReservations = await _reservationRepository.GetAllAsync();
