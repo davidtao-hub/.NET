@@ -123,6 +123,11 @@
                 <h2>预约日历</h2>
             </div>
 
+            <div class="calendar-toggle-group" id="calendar-toggle-group">
+                <button type="button" class="calendar-toggle-btn active" data-calendar-view="reservation">预约日历</button>
+                <button type="button" class="calendar-toggle-btn" data-calendar-view="restoration">复原日历</button>
+            </div>
+
             <div class="calendar-toolbar">
                 <button type="button" class="calendar-nav-btn" id="calendar-prev-btn" aria-label="上个月">
                     <i class="fas fa-chevron-left"></i>
@@ -154,38 +159,7 @@
                 <button class="back-btn" id="restoration-back-btn"><i class="fas fa-arrow-left"></i> 返回</button>
                 <h2>复原管理</h2>
             </div>
-
-            <div class="mgmt-tabs restoration-tabs">
-                <button class="tab-btn active" data-restoration-tab="restoration-calendar-tab">复原日历</button>
-                <button class="tab-btn" data-restoration-tab="restoration-add-tab">添加复原记录</button>
-            </div>
-
-            <div class="tab-pane active" id="restoration-calendar-tab">
-                <div class="calendar-toolbar">
-                    <button type="button" class="calendar-nav-btn" id="restoration-calendar-prev" aria-label="上个月">
-                        <i class="fas fa-chevron-left"></i>
-                    </button>
-                    <div class="calendar-title" id="restoration-calendar-title"></div>
-                    <button type="button" class="calendar-nav-btn" id="restoration-calendar-next" aria-label="下个月">
-                        <i class="fas fa-chevron-right"></i>
-                    </button>
-                    <button type="button" class="calendar-today-btn" id="restoration-calendar-today">今天</button>
-                </div>
-
-                <div class="calendar-weekdays">
-                    <div class="calendar-weekday">日</div>
-                    <div class="calendar-weekday">一</div>
-                    <div class="calendar-weekday">二</div>
-                    <div class="calendar-weekday">三</div>
-                    <div class="calendar-weekday">四</div>
-                    <div class="calendar-weekday">五</div>
-                    <div class="calendar-weekday">六</div>
-                </div>
-
-                <div class="calendar-grid" id="restoration-calendar-grid"></div>
-            </div>
-
-            <div class="tab-pane" id="restoration-add-tab">
+            <div class="tab-pane active" id="restoration-add-tab">
                 <form class="form-grid" id="restoration-form">
                     <div class="form-group">
                         <label for="restoration-date">复原日期 *</label>
