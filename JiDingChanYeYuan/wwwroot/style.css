@@ -303,6 +303,10 @@ header h1 {
     max-width: 800px;
 }
 
+.restoration-content {
+    max-width: 750px;
+}
+
 .mgmt-tabs {
     display: flex;
     gap: 1rem;
@@ -329,6 +333,12 @@ header h1 {
     background: var(--orange-color);
     color: white;
     box-shadow: 0 4px 12px rgba(245, 166, 35, 0.3);
+}
+
+/* 报告模态框特有的标签页激活样式 - 使用紫色 */
+.restoration-content .tab-btn.active {
+    background: var(--purple-color);
+    box-shadow: 0 4px 12px rgba(144, 19, 254, 0.3);
 }
 
 .tab-pane {

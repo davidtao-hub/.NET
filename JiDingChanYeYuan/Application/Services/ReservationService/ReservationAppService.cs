@@ -198,9 +198,12 @@ namespace JiDingChanYeYuan.Application.Services.ReservationService
                         var machineName = mg.FirstOrDefault()?.Machine?.Name ?? $"机器{mg.Key}";
                         var timeSlots = mg
                             .Where(r => !string.IsNullOrWhiteSpace(r.TimeSlot))
-                            .Select(r => r.TimeSlot!)
-                            .Distinct()
-                            .OrderBy(t => t)
+                            .Select(r => new CalendarTimeSlotDto
+                            {
+                                TimeSlot = r.TimeSlot!,
+                                UserName = r.UserName
+                            })
+                            .OrderBy(t => t.TimeSlot)
                             .ToList();
 
                         dayDto.Machines.Add(new CalendarMachineReservationsDto

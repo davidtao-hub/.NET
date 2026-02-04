@@ -110,10 +110,29 @@ $(document).ready(function() {
         openMgmtModal();
     });
 
+    // 统一处理模态框中的标签页切换
+    $(document).on('click', '.modal-content .tab-btn', function() {
+        const $btn = $(this);
+        const tabId = $btn.data('tab');
+        const $modal = $btn.closest('.modal-content');
+        
+        $modal.find('.tab-btn').removeClass('active');
+        $btn.addClass('active');
+        $modal.find('.tab-pane').removeClass('active');
+        $modal.find(`#${tabId}`).addClass('active');
+
+        // 特殊逻辑：如果是机台管理的第一个标签页，重新加载机器列表
+        if (tabId === 'status-tab') {
+            loadAllMachines();
+        }
+    });
+
     function openMgmtModal() {
         $mgmtModal.addClass('visible');
         $('body').css('overflow', 'hidden');
-        switchMgmtTab('status-tab');
+        // 初始化第一个标签页
+        $mgmtModal.find('.tab-btn').removeClass('active').first().addClass('active');
+        $mgmtModal.find('.tab-pane').removeClass('active').first().addClass('active');
         loadAllMachines();
     }
 
@@ -128,22 +147,6 @@ $(document).ready(function() {
     $('.mgmt-back-btn, .mgmt-cancel-btn').on('click', function() {
         closeMgmtModal();
     });
-
-    $('#mgmt-modal .tab-btn').on('click', function() {
-        const tabId = $(this).data('tab');
-        switchMgmtTab(tabId);
-    });
-
-    function switchMgmtTab(tabId) {
-        $('#mgmt-modal .tab-btn').removeClass('active');
-        $(`#mgmt-modal .tab-btn[data-tab="${tabId}"]`).addClass('active');
-        $('#mgmt-modal .tab-pane').removeClass('active');
-        $(`#${tabId}`).addClass('active');
-
-        if (tabId === 'status-tab') {
-            loadAllMachines();
-        }
-    }
 
     // 加载所有机器状态
     async function loadAllMachines() {
@@ -525,7 +528,7 @@ $(document).ready(function() {
             if (isCurrentMonth && calendarReservations[ymd] && calendarReservations[ymd].length > 0) {
                 const machines = calendarReservations[ymd];
                 machinesHtml = machines.map(m => {
-                    const times = (m.timeSlots || []).join(' / ');
+                    const times = (m.timeSlots || []).map(ts => `${ts.userName} ${ts.timeSlot}`).join(' / ');
                     return `
                         <div class="calendar-machine-pill"
                              data-date="${ymd}"
@@ -695,17 +698,45 @@ $(document).ready(function() {
     async function openRestorationModal() {
         $restorationModal.addClass('visible');
         $('body').css('overflow', 'hidden');
-        const form = $('#restoration-form')[0];
-        if (form) {
-            form.reset();
-        }
-        $('#restoration-machine-list input[type="checkbox"]').prop('checked', false);
-        await loadRestorationMachines();
+        
+        // 初始化标签页：默认显示第一个“复原记录”
+        $restorationModal.find('.tab-btn').removeClass('active');
+        $restorationModal.find('.tab-btn[data-tab="restoration-add-tab"]').addClass('active');
+        $restorationModal.find('.tab-pane').removeClass('active');
+        $restorationModal.find('#restoration-add-tab').addClass('active');
+
+        // 重置所有表单
+        $('#restoration-form')[0].reset();
+        $('#damage-form')[0].reset();
+        $('#borrow-form')[0].reset();
+        
+        // 加载机器数据到各个表单
+        await loadRestorationMachines(); // 加载复原记录的复选框列表
+        await loadMachinesToSelect('#damage-machine-id'); // 加载损坏记录的选择框
+        await loadMachinesToSelect('#borrow-machine-id'); // 加载拆借记录的选择框
     }
 
     function closeRestorationModal() {
         $restorationModal.removeClass('visible');
         $('body').css('overflow', '');
+    }
+
+    // 将机器列表加载到 select 元素中
+    async function loadMachinesToSelect(selectId) {
+        const $select = $(selectId);
+        if ($select.length === 0) return;
+        
+        try {
+            const response = await axios.get('/Machine/GetAllMachines');
+            const machines = response.data || [];
+            $select.find('option:not(:first)').remove(); // 保留“请选择设备”选项
+            
+            machines.forEach(machine => {
+                $select.append(`<option value="${machine.id}">${machine.name}</option>`);
+            });
+        } catch (error) {
+            console.error('加载设备列表失败:', error);
+        }
     }
 
     async function loadRestorationMachines() {
@@ -740,6 +771,115 @@ $(document).ready(function() {
 
     $('#restoration-back-btn').on('click', function(e) {
         e.preventDefault();
+        closeRestorationModal();
+    });
+
+    // 部品损坏记录表单提交
+    $('#damage-form').on('submit', async function(e) {
+        e.preventDefault();
+
+        const $btn = $(this).find('button[type="submit"]');
+        const originalText = $btn.text();
+        $btn.prop('disabled', true).text('提交中...');
+
+        const data = {
+            employeeId: 1, // 默认为1或根据需要设置
+            machineId: parseInt($('#damage-machine-id').val(), 10),
+            partName: $('#damage-part-name').val(),
+            partNumber: $('#damage-part-no').val(),
+            damageDescription: $('#damage-desc').val(),
+            damageDate: new Date().toISOString(), // 设置当前日期
+            reporter: $('#damage-reporter').val()
+        };
+
+        console.log('正在提交损坏记录:', data);
+
+        try {
+            const response = await axios.post('/PartDamage/CreatePartDamage', data);
+            
+            if (response.status === 200) {
+                alert('部品损坏记录提交成功！');
+                $('#damage-form')[0].reset();
+                closeRestorationModal();
+            } else {
+                alert('提交失败，服务器返回了错误。');
+            }
+        } catch (error) {
+            console.error('提交损坏记录失败:', error);
+            let msg = '提交失败';
+            if (error.response) {
+                if (typeof error.response.data === 'string') {
+                    msg = error.response.data;
+                } else if (error.response.data && error.response.data.errors) {
+                    const errors = error.response.data.errors;
+                    msg = Object.keys(errors).map(key => `${key}: ${errors[key].join(', ')}`).join('\n');
+                } else {
+                    msg = error.response.statusText || '服务器内部错误';
+                }
+            } else {
+                msg = error.message || '网络请求失败，请检查后端服务是否运行';
+            }
+            alert('提交损坏记录失败：\n' + msg);
+        } finally {
+            $btn.prop('disabled', false).text(originalText);
+        }
+    });
+
+    // 部品拆借记录表单提交
+    $('#borrow-form').on('submit', async function(e) {
+        e.preventDefault();
+
+        const $btn = $(this).find('button[type="submit"]');
+        const originalText = $btn.text();
+        $btn.prop('disabled', true).text('提交中...');
+
+        // 预计归还日期，如果没有填写则设为 null 或当前日期（根据后端要求）
+        const returnDateVal = $('#borrow-return-date').val();
+        
+        const data = {
+            employeeId: 1, // 默认为1或根据需要设置
+            machineId: parseInt($('#borrow-machine-id').val(), 10),
+            partName: $('#borrow-part-name').val(),
+            partNumber: $('#borrow-part-no').val(),
+            reason: $('#borrow-reason').val(),
+            borrower: $('#borrow-user').val(),
+            expectedReturnDate: returnDateVal ? new Date(returnDateVal).toISOString() : new Date().toISOString()
+        };
+
+        console.log('正在提交拆借记录:', data);
+
+        try {
+            const response = await axios.post('/PartBorrow/CreatePartBorrow', data);
+            
+            if (response.status === 200) {
+                alert('部品拆借记录提交成功！');
+                $('#borrow-form')[0].reset();
+                closeRestorationModal();
+            } else {
+                alert('提交失败，服务器返回了错误。');
+            }
+        } catch (error) {
+            console.error('提交拆借记录失败:', error);
+            let msg = '提交失败';
+            if (error.response) {
+                if (typeof error.response.data === 'string') {
+                    msg = error.response.data;
+                } else if (error.response.data && error.response.data.errors) {
+                    const errors = error.response.data.errors;
+                    msg = Object.keys(errors).map(key => `${key}: ${errors[key].join(', ')}`).join('\n');
+                } else {
+                    msg = error.response.statusText || '服务器内部错误';
+                }
+            } else {
+                msg = error.message || '网络请求失败，请检查后端服务是否运行';
+            }
+            alert('提交拆借记录失败：\n' + msg);
+        } finally {
+            $btn.prop('disabled', false).text(originalText);
+        }
+    });
+
+    $('.damage-cancel-btn, .borrow-cancel-btn').on('click', function() {
         closeRestorationModal();
     });
 

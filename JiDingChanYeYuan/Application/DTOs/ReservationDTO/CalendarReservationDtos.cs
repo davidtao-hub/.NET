@@ -13,7 +13,13 @@ namespace JiDingChanYeYuan.Application.DTOs.ReservationDTO
     {
         public int MachineId { get; set; }
         public string MachineName { get; set; }
-        public List<string> TimeSlots { get; set; } = new List<string>();
+        public List<CalendarTimeSlotDto> TimeSlots { get; set; } = new List<CalendarTimeSlotDto>();
+    }
+
+    public class CalendarTimeSlotDto
+    {
+        public string TimeSlot { get; set; }
+        public string UserName { get; set; }
     }
 }
 
