@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using JiDingChanYeYuan.Application.Services.PartBorrowService;
 using JiDingChanYeYuan.Application.DTOs.PartBorrowDTO;
@@ -70,6 +70,36 @@ namespace JiDingChanYeYuan.Api.Controllers
         public async Task<IActionResult> GetAllPartBorrow()
         {
             var result = await _partBorrowService.GetAll();
+            if (result != null)
+            {
+                return Ok(result);
+            }
+            return BadRequest();
+        }
+
+        /// <summary>
+        /// 获取所有未归还的部品借用记录
+        /// </summary>
+        /// <returns>未归还记录集合</returns>
+        [HttpGet]
+        public async Task<IActionResult> GetUnreturnedPartBorrow()
+        {
+            var result = await _partBorrowService.GetUnreturned();
+            if (result != null)
+            {
+                return Ok(result);
+            }
+            return BadRequest();
+        }
+
+        /// <summary>
+        /// 获取所有已归还的部品借用记录
+        /// </summary>
+        /// <returns>已归还记录集合</returns>
+        [HttpGet]
+        public async Task<IActionResult> GetReturnedPartBorrow()
+        {
+            var result = await _partBorrowService.GetReturned();
             if (result != null)
             {
                 return Ok(result);

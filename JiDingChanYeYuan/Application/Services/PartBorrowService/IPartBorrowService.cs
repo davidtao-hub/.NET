@@ -1,4 +1,4 @@
-﻿using JiDingChanYeYuan.Application.DTOs.PartBorrowDTO;
+using JiDingChanYeYuan.Application.DTOs.PartBorrowDTO;
 namespace JiDingChanYeYuan.Application.Services.PartBorrowService
 {
     /// <summary>
@@ -54,6 +54,18 @@ namespace JiDingChanYeYuan.Application.Services.PartBorrowService
         /// </summary>
         /// <returns>部品借用记录列表</returns>
         Task<IEnumerable<PartBorrowDTO>> GetAll();
+
+        /// <summary>
+        /// 获取所有未归还的部品借用记录
+        /// </summary>
+        /// <returns>未归还记录列表</returns>
+        Task<IEnumerable<PartBorrowDTO>> GetUnreturned();
+
+        /// <summary>
+        /// 获取所有已归还的部品借用记录
+        /// </summary>
+        /// <returns>已归还记录列表</returns>
+        Task<IEnumerable<PartBorrowDTO>> GetReturned();
 
         /// <summary>
         /// 归还部品

@@ -1,4 +1,4 @@
-﻿using JiDingChanYeYuan.DoMain.Entities;
+using JiDingChanYeYuan.DoMain.Entities;
 
 namespace JiDingChanYeYuan.Application.DTOs.PartBorrowDTO
 {
@@ -14,7 +14,10 @@ namespace JiDingChanYeYuan.Application.DTOs.PartBorrowDTO
         /// 外键：关联的机器ID
         /// </summary>
         public int MachineId { get; set; }
-
+        /// <summary>
+        /// 关联的机器名称
+        /// </summary>
+        public string? MachineName { get; set; }
         /// <summary>
         /// 外键：关联的员工ID（借用人，可选）
         /// </summary>

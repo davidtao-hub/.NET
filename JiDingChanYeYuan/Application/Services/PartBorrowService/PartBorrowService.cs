@@ -1,4 +1,4 @@
-﻿using JiDingChanYeYuan.Application.DTOs.PartBorrowDTO;
+using JiDingChanYeYuan.Application.DTOs.PartBorrowDTO;
 using JiDingChanYeYuan.DoMain.Interface;
 using JiDingChanYeYuan.DoMain.Entities;
 namespace JiDingChanYeYuan.Application.Services.PartBorrowService
@@ -65,6 +65,55 @@ namespace JiDingChanYeYuan.Application.Services.PartBorrowService
                 Id = partBorrow.Id,
                 EmployeeId = partBorrow.EmployeeId,
                 MachineId = partBorrow.MachineId,
+                MachineName = partBorrow.Machine?.Name,
+                PartName = partBorrow.PartName,
+                PartNumber = partBorrow.PartNumber,
+                Reason = partBorrow.Reason,
+                Borrower = partBorrow.Borrower,
+                ExpectedReturnDate = partBorrow.ExpectedReturnDate,
+                ActualReturnDate = partBorrow.ActualReturnDate,
+                IsReturned = partBorrow.IsReturned,
+                ReturnNotes = partBorrow.ReturnNotes
+            });
+        }
+
+        /// <summary>
+        /// 获取所有未归还的部品拆借记录
+        /// </summary>
+        /// <returns>未归还记录列表</returns>
+        public async Task<IEnumerable<PartBorrowDTO>> GetUnreturned()
+        {
+            var partBorrowEntities = await _partBorrowRepository.GetUnreturned();
+            return partBorrowEntities.Select(partBorrow => new PartBorrowDTO
+            {
+                Id = partBorrow.Id,
+                EmployeeId = partBorrow.EmployeeId,
+                MachineId = partBorrow.MachineId,
+                MachineName = partBorrow.Machine?.Name,
+                PartName = partBorrow.PartName,
+                PartNumber = partBorrow.PartNumber,
+                Reason = partBorrow.Reason,
+                Borrower = partBorrow.Borrower,
+                ExpectedReturnDate = partBorrow.ExpectedReturnDate,
+                ActualReturnDate = partBorrow.ActualReturnDate,
+                IsReturned = partBorrow.IsReturned,
+                ReturnNotes = partBorrow.ReturnNotes
+            });
+        }
+
+        /// <summary>
+        /// 获取所有已归还的部品拆借记录
+        /// </summary>
+        /// <returns>已归还记录列表</returns>
+        public async Task<IEnumerable<PartBorrowDTO>> GetReturned()
+        {
+            var partBorrowEntities = await _partBorrowRepository.GetReturned();
+            return partBorrowEntities.Select(partBorrow => new PartBorrowDTO
+            {
+                Id = partBorrow.Id,
+                EmployeeId = partBorrow.EmployeeId,
+                MachineId = partBorrow.MachineId,
+                MachineName = partBorrow.Machine?.Name,
                 PartName = partBorrow.PartName,
                 PartNumber = partBorrow.PartNumber,
                 Reason = partBorrow.Reason,
@@ -89,6 +138,7 @@ namespace JiDingChanYeYuan.Application.Services.PartBorrowService
                 Id = partBorrow.Id,
                 EmployeeId = partBorrow.EmployeeId,
                 MachineId = partBorrow.MachineId,
+                MachineName = partBorrow.Machine?.Name,
                 PartName = partBorrow.PartName,
                 PartNumber = partBorrow.PartNumber,
                 Reason = partBorrow.Reason,
@@ -113,6 +163,7 @@ namespace JiDingChanYeYuan.Application.Services.PartBorrowService
                 Id = partBorrow.Id,
                 EmployeeId = partBorrow.EmployeeId,
                 MachineId = partBorrow.MachineId,
+                MachineName = partBorrow.Machine?.Name,
                 PartName = partBorrow.PartName,
                 PartNumber = partBorrow.PartNumber,
                 Reason = partBorrow.Reason,
@@ -137,6 +188,7 @@ namespace JiDingChanYeYuan.Application.Services.PartBorrowService
                 Id = partBorrow.Id,
                 EmployeeId = partBorrow.EmployeeId,
                 MachineId = partBorrow.MachineId,
+                MachineName = partBorrow.Machine?.Name,
                 PartName = partBorrow.PartName,
                 PartNumber = partBorrow.PartNumber,
                 Reason = partBorrow.Reason,

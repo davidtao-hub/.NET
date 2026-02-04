@@ -1,4 +1,4 @@
-﻿using JiDingChanYeYuan.DoMain.Entities;
+using JiDingChanYeYuan.DoMain.Entities;
 using JiDingChanYeYuan.DoMain.Interface;
 using JiDingChanYeYuan.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -41,13 +41,40 @@ namespace JiDingChanYeYuan.Infrastructure.Repositories
         }
 
         /// <summary>
+        /// 获取所有部品拆借记录
+        /// </summary>
+        /// <returns>部品拆借记录列表</returns>
+        public async Task<IEnumerable<PartBorrow>> GetAll()
+        {
+            return await _dbContext.PartBorrows.Include(p => p.Machine).ToListAsync();
+        }
+
+        /// <summary>
+        /// 获取所有未归还的部品拆借记录
+        /// </summary>
+        /// <returns>未归还记录列表</returns>
+        public async Task<IEnumerable<PartBorrow>> GetUnreturned()
+        {
+            return await _dbContext.PartBorrows.Include(p => p.Machine).Where(p => !p.IsReturned).ToListAsync();
+        }
+
+        /// <summary>
+        /// 获取所有已归还的部品拆借记录
+        /// </summary>
+        /// <returns>已归还记录列表</returns>
+        public async Task<IEnumerable<PartBorrow>> GetReturned()
+        {
+            return await _dbContext.PartBorrows.Include(p => p.Machine).Where(p => p.IsReturned).ToListAsync();
+        }
+
+        /// <summary>
         /// 根据借用记录员工ID获取部品借用记录列表
         /// </summary>
-        /// <param name="borrowId">借用记录ID</param>
+        /// <param name="employeeId">借用记录ID</param>
         /// <returns>部品借用记录列表</returns>
         public async Task<IEnumerable<PartBorrow>> GetByEmployeeId(int employeeId)
         {
-            return await _dbContext.PartBorrows.Where(p => p.EmployeeId == employeeId).ToListAsync();
+            return await _dbContext.PartBorrows.Include(p => p.Machine).Where(p => p.EmployeeId == employeeId).ToListAsync();
         }
 
         /// <summary>
@@ -57,7 +84,7 @@ namespace JiDingChanYeYuan.Infrastructure.Repositories
         /// <returns>部品借用记录列表</returns>
         public async Task<IEnumerable<PartBorrow>> GetByMachineId(int machineId)
         {
-            return await _dbContext.PartBorrows.Where(p => p.MachineId == machineId).ToListAsync();
+            return await _dbContext.PartBorrows.Include(p => p.Machine).Where(p => p.MachineId == machineId).ToListAsync();
         }
 
         /// <summary>
@@ -67,16 +94,7 @@ namespace JiDingChanYeYuan.Infrastructure.Repositories
         /// <returns>部品借用记录实体</returns>
         public async Task<PartBorrow> GetById(int id)
         {
-            return await _dbContext.PartBorrows.FindAsync(id);
-        }
-
-        /// <summary>
-        /// 获取所有部品拆借记录
-        /// </summary>
-        /// <returns>部品拆借记录列表</returns>
-        public async Task<IEnumerable<PartBorrow>> GetAll()
-        {
-            return await _dbContext.PartBorrows.ToListAsync();
+            return await _dbContext.PartBorrows.Include(p => p.Machine).FirstOrDefaultAsync(p => p.Id == id);
         }
 
         /// <summary>

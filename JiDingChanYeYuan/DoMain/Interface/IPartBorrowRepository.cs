@@ -48,6 +48,18 @@ namespace JiDingChanYeYuan.DoMain.Interface
         Task<IEnumerable<PartBorrow>> GetAll();
 
         /// <summary>
+        /// 获取所有未归还的部品拆借记录
+        /// </summary>
+        /// <returns>未归还记录列表</returns>
+        Task<IEnumerable<PartBorrow>> GetUnreturned();
+
+        /// <summary>
+        /// 获取所有已归还的部品拆借记录
+        /// </summary>
+        /// <returns>已归还记录列表</returns>
+        Task<IEnumerable<PartBorrow>> GetReturned();
+
+        /// <summary>
         /// 删除部品借用记录
         /// </summary>
         /// <param name="partBorrow">部品借用实体</param>
