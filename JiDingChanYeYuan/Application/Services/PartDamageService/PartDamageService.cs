@@ -70,6 +70,53 @@ namespace JiDingChanYeYuan.Application.Services.PartDamageService
                 Id = pd.Id,
                 EmployeeId = pd.EmployeeId,
                 MachineId = pd.MachineId,
+                MachineName = pd.Machine?.Name,
+                PartName = pd.PartName,
+                PartNumber = pd.PartNumber,
+                DamageDescription = pd.DamageDescription,
+                DamageDate = pd.ReportDate,
+                Reporter = pd.Reporter,
+                IsRestored = pd.IsRestored,
+                RestoredDate = pd.RestoredDate,
+                RestoreNotes = pd.RestoreNotes
+            });
+        }
+        /// <summary>
+        /// 获取所有未还原的部品损坏记录
+        /// </summary>
+        /// <returns>未还原记录集合</returns>
+        public async Task<IEnumerable<PartDamageDTO>> GetUnrestored()
+        {
+            var partDamageEntities = await _partDamageRepository.GetUnrestored();
+            return partDamageEntities.Select(pd => new PartDamageDTO
+            {
+                Id = pd.Id,
+                EmployeeId = pd.EmployeeId,
+                MachineId = pd.MachineId,
+                MachineName = pd.Machine?.Name,
+                PartName = pd.PartName,
+                PartNumber = pd.PartNumber,
+                DamageDescription = pd.DamageDescription,
+                DamageDate = pd.ReportDate,
+                Reporter = pd.Reporter,
+                IsRestored = pd.IsRestored,
+                RestoredDate = pd.RestoredDate,
+                RestoreNotes = pd.RestoreNotes
+            });
+        }
+        /// <summary>
+        /// 获取所有已还原的部品损坏记录
+        /// </summary>
+        /// <returns>已还原记录集合</returns>
+        public async Task<IEnumerable<PartDamageDTO>> GetRestored()
+        {
+            var partDamageEntities = await _partDamageRepository.GetRestored();
+            return partDamageEntities.Select(pd => new PartDamageDTO
+            {
+                Id = pd.Id,
+                EmployeeId = pd.EmployeeId,
+                MachineId = pd.MachineId,
+                MachineName = pd.Machine?.Name,
                 PartName = pd.PartName,
                 PartNumber = pd.PartNumber,
                 DamageDescription = pd.DamageDescription,
@@ -93,6 +140,7 @@ namespace JiDingChanYeYuan.Application.Services.PartDamageService
                 Id = pd.Id,
                 EmployeeId = pd.EmployeeId,
                 MachineId = pd.MachineId,
+                MachineName = pd.Machine?.Name,
                 PartName = pd.PartName,
                 PartNumber = pd.PartNumber,
                 DamageDescription = pd.DamageDescription,
@@ -118,6 +166,7 @@ namespace JiDingChanYeYuan.Application.Services.PartDamageService
                 Id = pd.Id,
                 EmployeeId = pd.EmployeeId,
                 MachineId = pd.MachineId,
+                MachineName = pd.Machine?.Name,
                 PartName = pd.PartName,
                 PartNumber = pd.PartNumber,
                 DamageDescription = pd.DamageDescription,
@@ -141,6 +190,7 @@ namespace JiDingChanYeYuan.Application.Services.PartDamageService
                 Id = pd.Id,
                 EmployeeId = pd.EmployeeId,
                 MachineId = pd.MachineId,
+                MachineName = pd.Machine?.Name,
                 PartName = pd.PartName,
                 PartNumber = pd.PartNumber,
                 DamageDescription = pd.DamageDescription,

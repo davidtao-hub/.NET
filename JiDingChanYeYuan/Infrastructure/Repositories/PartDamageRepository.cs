@@ -1,4 +1,4 @@
-﻿using JiDingChanYeYuan.DoMain.Entities;
+using JiDingChanYeYuan.DoMain.Entities;
 using JiDingChanYeYuan.DoMain.Interface;
 using JiDingChanYeYuan.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -46,7 +46,25 @@ namespace JiDingChanYeYuan.Infrastructure.Repositories
         /// <returns>所有部品损坏记录的集合</returns>
         public async Task<IEnumerable<PartDamage>> GetAll()
         {
-            return await _dbContext.PartDamages.ToListAsync();
+            return await _dbContext.PartDamages.Include(p => p.Machine).ToListAsync();
+        }
+
+        /// <summary>
+        /// 获取未还原的部品损坏记录
+        /// </summary>
+        /// <returns>未还原的部品损坏记录列表</returns>
+        public async Task<IEnumerable<PartDamage>> GetUnrestored()
+        {
+            return await _dbContext.PartDamages.Include(p => p.Machine).Where(p => !p.IsRestored).ToListAsync();
+        }
+
+        /// <summary>
+        /// 获取已还原的部品损坏记录
+        /// </summary>
+        /// <returns>已还原的部品损坏记录列表</returns>
+        public async Task<IEnumerable<PartDamage>> GetRestored()
+        {
+            return await _dbContext.PartDamages.Include(p => p.Machine).Where(p => p.IsRestored).ToListAsync();
         }
 
         /// <summary>
@@ -56,7 +74,7 @@ namespace JiDingChanYeYuan.Infrastructure.Repositories
         /// <returns>该员工所有部品损坏记录的集合</returns>
         public async Task<IEnumerable<PartDamage>> GetByEmployeeId(int employeeId)
         {
-            return await _dbContext.PartDamages.Where(p => p.EmployeeId == employeeId).ToListAsync();
+            return await _dbContext.PartDamages.Include(p => p.Machine).Where(p => p.EmployeeId == employeeId).ToListAsync();
         }
 
         /// <summary>
@@ -66,7 +84,7 @@ namespace JiDingChanYeYuan.Infrastructure.Repositories
         /// <returns>该ID对应的部品损坏记录实体</returns>
         public async Task<PartDamage> GetById(int id)
         {
-            return await _dbContext.PartDamages.FindAsync(id);
+            return await _dbContext.PartDamages.Include(p => p.Machine).FirstOrDefaultAsync(p => p.Id == id);
         }
 
         /// <summary>
@@ -76,7 +94,7 @@ namespace JiDingChanYeYuan.Infrastructure.Repositories
         /// <returns>该机器所有部品损坏记录的集合</returns>
         public async Task<IEnumerable<PartDamage>> GetByMachineId(int machineId)
         {
-            return await _dbContext.PartDamages.Where(p => p.MachineId == machineId).ToListAsync();
+            return await _dbContext.PartDamages.Include(p => p.Machine).Where(p => p.MachineId == machineId).ToListAsync();
         }
 
         /// <summary>

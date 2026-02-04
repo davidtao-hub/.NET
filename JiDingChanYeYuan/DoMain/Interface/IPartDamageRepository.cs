@@ -1,4 +1,4 @@
-﻿using JiDingChanYeYuan.DoMain.Entities;
+using JiDingChanYeYuan.DoMain.Entities;
 namespace JiDingChanYeYuan.DoMain.Interface
 {
     /// <summary>
@@ -46,6 +46,18 @@ namespace JiDingChanYeYuan.DoMain.Interface
         /// </summary>
         /// <returns>部品损坏记录列表</returns>
         Task<IEnumerable<PartDamage>> GetAll();
+
+        /// <summary>
+        /// 获取未还原的部品损坏记录
+        /// </summary>
+        /// <returns>未还原的部品损坏记录列表</returns>
+        Task<IEnumerable<PartDamage>> GetUnrestored();
+
+        /// <summary>
+        /// 获取已还原的部品损坏记录
+        /// </summary>
+        /// <returns>已还原的部品损坏记录列表</returns>
+        Task<IEnumerable<PartDamage>> GetRestored();
 
         /// <summary>
         /// 删除部品损坏记录

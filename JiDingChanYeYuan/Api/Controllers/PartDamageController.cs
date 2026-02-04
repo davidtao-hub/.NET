@@ -80,6 +80,36 @@ namespace JiDingChanYeYuan.Api.Controllers
         }
 
         /// <summary>
+        /// 获取未还原的部品损坏记录
+        /// </summary>
+        /// <returns>未还原记录集合</returns>
+        [HttpGet]
+        public async Task<IActionResult> GetUnrestoredPartDamage()
+        {
+            var result = await _partDamageService.GetUnrestored();
+            if (result != null)
+            {
+                return Ok(result);
+            }
+            return BadRequest();
+        }
+
+        /// <summary>
+        /// 获取已还原的部品损坏记录
+        /// </summary>
+        /// <returns>已还原记录集合</returns>
+        [HttpGet]
+        public async Task<IActionResult> GetRestoredPartDamage()
+        {
+            var result = await _partDamageService.GetRestored();
+            if (result != null)
+            {
+                return Ok(result);
+            }
+            return BadRequest();
+        }
+
+        /// <summary>
         /// 根据员工ID获取部品损坏记录
         /// </summary>
         /// <param name="employeeId">员工ID</param>

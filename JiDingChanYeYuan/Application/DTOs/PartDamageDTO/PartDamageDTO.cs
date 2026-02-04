@@ -18,6 +18,10 @@ namespace JiDingChanYeYuan.Application.DTOs.PartDamageDTO
         /// </summary>
         public int MachineId { get; set; }
         /// <summary>
+        /// 关联的机器名称
+        /// </summary>
+        public string? MachineName { get; set; }
+        /// <summary>
         /// 部品名称
         /// </summary>
         public string PartName { get; set; }

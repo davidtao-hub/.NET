@@ -53,6 +53,18 @@ using System.Threading.Tasks;
         Task<IEnumerable<PartDamageDTO>> GetAll();
 
         /// <summary>
+        /// 获取所有未还原的部品损坏记录
+        /// </summary>
+        /// <returns>未还原记录集合</returns>
+        Task<IEnumerable<PartDamageDTO>> GetUnrestored();
+
+        /// <summary>
+        /// 获取所有已还原的部品损坏记录
+        /// </summary>
+        /// <returns>已还原记录集合</returns>
+        Task<IEnumerable<PartDamageDTO>> GetRestored();
+
+        /// <summary>
         /// 还原部品损坏记录
         /// </summary>
         /// <param name="id">部品损坏记录ID</param>

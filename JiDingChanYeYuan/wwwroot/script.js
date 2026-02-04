@@ -186,68 +186,93 @@ $(document).ready(function() {
         $('body').css('overflow', '');
     }
 
-    // 更新统计数据（前端演示）
-    function updateRecordStats() {
-        // 这里后续可以改为从后端获取真实数据
-        $('#damage-total-count').text('5');
-        $('#damage-unrestored-count').text('3');
-        $('#damage-restored-count').text('2');
+    // 更新统计数据
+    async function updateRecordStats() {
+        try {
+            // 获取所有损坏记录来计算统计信息
+            const response = await axios.get('/PartDamage/GetAllPartDamage');
+            const damageRecords = response.data || [];
+            
+            const total = damageRecords.length;
+            const unrestored = damageRecords.filter(r => !r.isRestored).length;
+            const restored = damageRecords.filter(r => r.isRestored).length;
 
-        $('#borrow-total-count').text('4');
-        $('#borrow-unreturned-count').text('1');
-        $('#borrow-returned-count').text('3');
+            $('#damage-total-count').text(total);
+            $('#damage-unrestored-count').text(unrestored);
+            $('#damage-restored-count').text(restored);
+
+            // 借用记录暂未实现后端，保留模拟数据或设为0
+            $('#borrow-total-count').text('0');
+            $('#borrow-unreturned-count').text('0');
+            $('#borrow-returned-count').text('0');
+        } catch (error) {
+            console.error("更新统计数据失败:", error);
+        }
     }
 
-    // 加载记录列表（前端演示）
-    function loadRecordList(type, filter) {
+    // 加载记录列表
+    async function loadRecordList(type, filter) {
         const $list = type === 'damage' ? $('#damage-record-list') : $('#borrow-record-list');
         $list.empty();
+        $list.append('<p style="text-align: center; color: var(--text-color-light); padding: 2rem;"><i class="fas fa-spinner fa-spin"></i> 加载中...</p>');
 
-        // 模拟数据
-        const damageData = [
-            { id: 1, machine: '机台 A', part: '电机', status: '未还原', reporter: '张三', date: '2024-03-20' },
-            { id: 2, machine: '机台 B', part: '感应器', status: '已还原', reporter: '李四', date: '2024-03-19' },
-            { id: 3, machine: '机台 C', part: '传送带', status: '未还原', reporter: '王五', date: '2024-03-18' },
-        ];
-
-        const borrowData = [
-            { id: 1, machine: '机台 D', part: '螺丝刀', status: '未归还', borrower: '赵六', date: '2024-03-20' },
-            { id: 2, machine: '机台 E', part: '扳手', status: '已归还', borrower: '钱七', date: '2024-03-19' },
-        ];
-
-        const data = type === 'damage' ? damageData : borrowData;
-        const filteredData = filter === 'all' ? data : data.filter(item => {
-            if (type === 'damage') {
-                return filter === 'unrestored' ? item.status === '未还原' : item.status === '已还原';
-            } else {
-                return filter === 'unreturned' ? item.status === '未归还' : item.status === '已归还';
-            }
-        });
-
-        if (filteredData.length === 0) {
-            $list.append('<p style="text-align: center; color: var(--text-color-light); padding: 2rem;">暂无相关记录</p>');
+        if (type === 'borrow') {
+            // 借用记录暂未实现后端
+            $list.empty();
+            $list.append('<p style="text-align: center; color: var(--text-color-light); padding: 2rem;">借用功能开发中...</p>');
             return;
         }
 
-        filteredData.forEach(item => {
-            const statusClass = (item.status === '未还原' || item.status === '未归还') ? 
-                (type === 'damage' ? 'status-unrestored' : 'status-unreturned') : 
-                (type === 'damage' ? 'status-restored' : 'status-returned');
+        try {
+            let apiUrl = '/PartDamage/GetAllPartDamage';
+            if (filter === 'unrestored') {
+                apiUrl = '/PartDamage/GetUnrestoredPartDamage';
+            } else if (filter === 'restored') {
+                apiUrl = '/PartDamage/GetRestoredPartDamage';
+            }
+
+            const response = await axios.get(apiUrl);
+            const data = response.data || [];
             
-            let html = `
-                <div class="record-item">
-                    <div class="record-item-header">
-                        <span class="record-item-title">${item.machine} - ${item.part}</span>
-                        <span class="record-item-status ${statusClass}">${item.status}</span>
+            $list.empty();
+
+            if (data.length === 0) {
+                $list.append('<p style="text-align: center; color: var(--text-color-light); padding: 2rem;">暂无相关记录</p>');
+                return;
+            }
+
+            data.forEach(item => {
+                const statusText = item.isRestored ? '已还原' : '未还原';
+                const statusClass = item.isRestored ? 'status-restored' : 'status-unrestored';
+                
+                // 格式化日期
+                const dateStr = item.damageDate ? new Date(item.damageDate).toLocaleDateString() : '未知';
+                
+                let html = `
+                    <div class="record-item">
+                        <div class="record-item-header">
+                            <span class="record-item-title">${item.machineName || '未知机台'} - ${item.partName}</span>
+                            <span class="record-item-status ${statusClass}">${statusText}</span>
+                        </div>
+                        <div class="record-item-details">
+                            <div class="record-detail-item"><i class="fas fa-user"></i> 报告人: ${item.reporter}</div>
+                            <div class="record-detail-item"><i class="fas fa-calendar-alt"></i> 日期: ${dateStr}</div>
+                        </div>
+                        ${!item.isRestored ? '' : `
+                        <div class="record-item-footer" style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px dashed #eee; font-size: 0.85rem; color: #666;">
+                            <div><i class="fas fa-check-circle"></i> 还原日期: ${item.restoredDate ? new Date(item.restoredDate).toLocaleDateString() : '未记录'}</div>
+                            ${item.restoreNotes ? `<div><i class="fas fa-sticky-note"></i> 备注: ${item.restoreNotes}</div>` : ''}
+                        </div>
+                        `}
                     </div>
-                    <div class="record-item-details">
-                        <div class="record-detail-item"><i class="fas fa-user"></i> ${type === 'damage' ? '报告人' : '借用人'}: ${type === 'damage' ? item.reporter : item.borrower}</div>
-                        <div class="record-detail-item"><i class="fas fa-calendar-alt"></i> 日期: ${item.date}</div>
-                    </div>
-                </div>
-            `;
-            $list.append(html);
-        });
+                `;
+                $list.append(html);
+            });
+        } catch (error) {
+            console.error("加载记录列表失败:", error);
+            $list.empty();
+            $list.append('<p style="text-align: center; color: #ff4d4d; padding: 2rem;">加载失败，请检查网络或后端服务</p>');
+        }
     }
 
     // 统计项点击事件
