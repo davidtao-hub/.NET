@@ -42,11 +42,12 @@
                 </div>
                 <div class="form-group">
                     <label>时间段</label>
-                    <div class="time-range-input">
-                        <input type="time" id="modal-start-time" required>
-                        <span class="time-separator">至</span>
-                        <input type="time" id="modal-end-time" required>
-                    </div>
+                    <select id="modal-time-slot" required>
+                        <option value="">请选择时间段</option>
+                        <option value="全天">全天</option>
+                        <option value="上午">上午</option>
+                        <option value="下午">下午</option>
+                    </select>
                 </div>
                 <div class="form-group">
                     <label for="modal-user-name">使用人姓名</label>

@@ -538,13 +538,7 @@ $(document).ready(function() {
     $('#reservation-form').on('submit', async function(event) {
         event.preventDefault();
         
-        const startTime = $('#modal-start-time').val();
-        const endTime = $('#modal-end-time').val();
-
-        if (startTime >= endTime) {
-            alert('结束时间必须晚于开始时间');
-            return;
-        }
+        const timeSlot = $('#modal-time-slot').val();
 
         // 构造符合 CreateReservation DTO 的数据对象
         const reservationData = {
@@ -552,7 +546,7 @@ $(document).ready(function() {
             employeeId: 1,
             customerName: $('#modal-customer-name').val(),
             reservationDate: $('#modal-date').val(),
-            timeSlot: `${startTime}-${endTime}`, // 组合成 HH:mm-HH:mm 格式
+            timeSlot: timeSlot,
             userName: $('#modal-user-name').val(),
             purpose: $('#modal-purpose').val()
         };

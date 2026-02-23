@@ -160,6 +160,10 @@ namespace JiDingChanYeYuan.Application.Services.ReservationService
 
         private (TimeSpan, TimeSpan) ParseTimeSlot(string slot)
         {
+            if (slot == "全天") return (TimeSpan.Zero, new TimeSpan(23, 59, 59));
+            if (slot == "上午") return (TimeSpan.Zero, new TimeSpan(12, 0, 0));
+            if (slot == "下午") return (new TimeSpan(12, 0, 0), new TimeSpan(23, 59, 59));
+
             var parts = slot.Split('-');
             if (parts.Length != 2) throw new FormatException("Invalid TimeSlot format");
             return (TimeSpan.Parse(parts[0]), TimeSpan.Parse(parts[1]));
