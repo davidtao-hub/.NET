@@ -437,7 +437,7 @@ $(document).ready(function() {
             console.error("加载机器列表失败:", error);
             const $list = $('#mgmt-machine-list');
             $list.empty();
-            $list.append(`<p style="color: #ff4d4d; text-align: center; padding: 20px;">加载失败: ${error.message}</p>`);
+            $list.append(`<p style="color: #ff4242ff; text-align: center; padding: 20px;">加载失败: ${error.message}</p>`);
         }
     }
 
@@ -564,7 +564,7 @@ $(document).ready(function() {
             
             const conflicts = checkResponse.data;
             if (conflicts && conflicts.length > 0) {
-                const confirmed = confirm(`当前机器预约时间段冲突：\n${conflicts.join('\n')}\n是否要继续预约？`);
+                const confirmed = confirm(`当前机器预约日期时间段存在冲突：\n${conflicts.join('\n')}\n是否要继续预约？`);
                 if (!confirmed) {
                     console.log("用户取消了冲突的预约");
                     return;
