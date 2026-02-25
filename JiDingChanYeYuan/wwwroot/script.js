@@ -105,6 +105,8 @@ $(document).ready(function() {
     // --- 5. 机台管理蒙版逻辑 ---
     const $mgmtModal = $('#mgmt-modal');
     const $recordMgmtModal = $('#record-mgmt-modal');
+    const $calendarDetailModal = $('#calendar-detail-modal'); // 预约详情蒙版
+    const CURRENT_USER_ID = 1; // 当前登录用户ID（暂时写死）
 
     // 点击机台管理按钮
     $('.btn-orange').on('click', function() {
@@ -774,11 +776,13 @@ $(document).ready(function() {
                 const machines = calendarReservations[ymd];
                 machinesHtml = machines.map(m => {
                     const times = (m.timeSlots || []).map(ts => `${ts.userName} ${ts.timeSlot}`).join(' / ');
+                    // 存储完整的 timeSlots 数据到 data 属性中（需要序列化）
+                    const timeSlotsData = encodeURIComponent(JSON.stringify(m.timeSlots || []));
                     return `
                         <div class="calendar-machine-pill"
                              data-date="${ymd}"
                              data-name="${m.machineName}"
-                             data-times="${times}">
+                             data-slots="${timeSlotsData}">
                             ${m.machineName}
                         </div>
                     `;
@@ -919,19 +923,113 @@ $(document).ready(function() {
     $(document).on('click', '.calendar-machine-pill', function(event) {
         event.stopPropagation();
         
-        // 如果点击的是复原记录的 pill，则不执行此逻辑，交给下面的 .restoration-pill 处理
+        // 如果点击的是复原记录的 pill，则不执行此逻辑
         if ($(this).hasClass('restoration-pill')) {
             return;
         }
 
         const date = $(this).data('date');
         const name = $(this).data('name');
-        const times = ($(this).data('times') || '').toString();
-        const message = times
-            ? `${date} ${name} 已预约时间段：\n${times}`
-            : `${date} ${name} 当前无时间段数据`;
-        alert(message);
+        // 从 data-slots 中获取完整的 timeSlots 数据
+        let timeSlots = [];
+        const slotsData = $(this).data('slots');
+        if (slotsData) {
+            try {
+                timeSlots = JSON.parse(decodeURIComponent(slotsData));
+            } catch (e) {
+                console.error("解析预约数据失败", e);
+            }
+        }
+
+        openCalendarDetailModal(date, name, timeSlots);
     });
+
+    // 打开预约详情模态框
+    function openCalendarDetailModal(date, machineName, timeSlots) {
+        $calendarDetailModal.addClass('visible');
+        $('body').css('overflow', 'hidden');
+
+        $('#detail-date').text(date);
+        $('#detail-machine').text(machineName);
+        
+        const $list = $('#calendar-detail-list');
+        $list.empty();
+
+        if (!timeSlots || timeSlots.length === 0) {
+            $list.append('<p style="text-align: center; color: #999;">暂无预约记录</p>');
+            return;
+        }
+
+        timeSlots.forEach(slot => {
+            // 判断是否是当前用户的预约
+            const isCurrentUser = slot.employeeId === CURRENT_USER_ID;
+            
+            let btnHtml = '';
+            if (isCurrentUser) {
+                btnHtml = `<button class="btn-cancel-reservation" data-id="${slot.reservationId}" data-employee="${slot.employeeId}">取消预约</button>`;
+            }
+
+            const itemHtml = `
+                <div class="calendar-detail-item">
+                    <div>
+                        <span class="time-info">${slot.timeSlot}</span>
+                        <span class="user-info">${slot.userName}</span>
+                    </div>
+                    ${btnHtml}
+                </div>
+            `;
+            $list.append(itemHtml);
+        });
+    }
+
+    // 关闭预约详情模态框
+    function closeCalendarDetailModal() {
+        $calendarDetailModal.removeClass('visible');
+        $('body').css('overflow', '');
+    }
+
+    $('#calendar-detail-back-btn').on('click', function() {
+        closeCalendarDetailModal();
+    });
+
+    // 点击背景关闭
+    $calendarDetailModal.on('click', function(event) {
+        if ($(event.target).is($calendarDetailModal)) {
+            closeCalendarDetailModal();
+        }
+    });
+
+    // 处理取消预约点击
+    $(document).on('click', '.btn-cancel-reservation', async function() {
+        const reservationId = $(this).data('id');
+        const employeeId = $(this).data('employee');
+
+        const confirmed = confirm('确定要取消这条预约吗？此操作不可恢复。');
+        if (!confirmed) return;
+
+        try {
+            const response = await axios.post('/Reservation/Cancel', {
+                reservationId: reservationId,
+                employeeId: employeeId
+            });
+
+            if (response.status === 200) {
+                alert('预约取消成功');
+                closeCalendarDetailModal();
+                // 刷新日历
+                const state = getActiveState();
+                await refreshCalendar(state.year, state.month);
+            }
+        } catch (error) {
+            console.error("取消预约失败:", error);
+            let msg = '取消失败';
+            if (error.response && error.response.data) {
+                msg += ': ' + (typeof error.response.data === 'string' ? error.response.data : JSON.stringify(error.response.data));
+            }
+            alert(msg);
+        }
+    });
+
     $(document).on('click', '#calendar-retry-btn', function() {
         if (calendarRetryAction) {
             calendarRetryAction();

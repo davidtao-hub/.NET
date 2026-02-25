@@ -911,3 +911,60 @@ textarea:focus {
     box-shadow: 0 4px 12px rgba(23, 162, 184, 0.3);
 }
 
+/* 预约详情模态框样式 */
+.calendar-detail-content {
+    max-width: 500px;
+}
+
+.calendar-detail-info {
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+    .calendar-detail-info p {
+        margin: 5px 0;
+        color: var(--text-color);
+    }
+
+.calendar-detail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.calendar-detail-item {
+    background-color: var(--card-bg-color);
+    border: 1px solid var(--border-color);
+    padding: 12px;
+    border-radius: var(--border-radius);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+    .calendar-detail-item .time-info {
+        font-weight: 500;
+        color: var(--primary-color);
+    }
+
+    .calendar-detail-item .user-info {
+        color: var(--text-color-light);
+        font-size: 0.9em;
+        margin-left: 10px;
+    }
+
+.btn-cancel-reservation {
+    background-color: #ef4444;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+    .btn-cancel-reservation:hover {
+        background-color: #dc2626;
+    }

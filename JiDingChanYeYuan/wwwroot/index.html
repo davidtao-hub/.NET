@@ -389,6 +389,22 @@
         </div>
     </div>
 
+    <div class="modal-overlay" id="calendar-detail-modal">
+        <div class="modal-content calendar-detail-content">
+            <div class="modal-header">
+                <button class="back-btn" id="calendar-detail-back-btn"><i class="fas fa-arrow-left"></i> 返回</button>
+                <h2>预约详情</h2>
+            </div>
+            <div class="calendar-detail-info">
+                <p><strong>日期：</strong><span id="detail-date"></span></p>
+                <p><strong>设备：</strong><span id="detail-machine"></span></p>
+            </div>
+            <div class="calendar-detail-list" id="calendar-detail-list">
+                <!-- 动态加载预约列表 -->
+            </div>
+        </div>
+    </div>
+
     <script src="js/jquery-4.0.0.js"></script>
     <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
     <script src="script.js"></script>

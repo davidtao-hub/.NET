@@ -66,6 +66,34 @@ namespace JiDingChanYeYuan.Api.Controllers
         }
 
         /// <summary>
+        /// 取消预约
+        /// </summary>
+        /// <param name="input">取消预约请求数据</param>
+        /// <returns>操作结果</returns>
+        [HttpPost]
+        public async Task<IActionResult> Cancel([FromBody] CancelReservationDto input)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            try
+            {
+                var result = await _reservationAppService.CancelAsync(input.ReservationId, input.EmployeeId);
+                if (!result)
+                {
+                    return BadRequest("取消预约失败");
+                }
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        /// <summary>
         /// 获取所有预约信息
         /// </summary>
         /// <returns>预约实体列表</returns>

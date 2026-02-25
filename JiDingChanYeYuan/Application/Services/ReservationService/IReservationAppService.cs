@@ -55,5 +55,13 @@ namespace JiDingChanYeYuan.Application.Services.ReservationService
         Task<List<string>> CheckConflictAsync(int machineId, DateTime date, string timeSlot);
 
         Task<List<CalendarDayReservationDto>> GetMonthlyReservationsAsync(int year, int month);
+
+        /// <summary>
+        /// 取消预约
+        /// </summary>
+        /// <param name="reservationId">预约ID</param>
+        /// <param name="employeeId">员工ID</param>
+        /// <returns>异步任务，返回操作结果</returns>
+        Task<bool> CancelAsync(int reservationId, int employeeId);
     }
 }

@@ -204,6 +204,8 @@ namespace JiDingChanYeYuan.Application.Services.ReservationService
                             .Where(r => !string.IsNullOrWhiteSpace(r.TimeSlot))
                             .Select(r => new CalendarTimeSlotDto
                             {
+                                ReservationId = r.Id,
+                                EmployeeId = r.EmployeeId,
                                 TimeSlot = r.TimeSlot!,
                                 UserName = r.UserName
                             })
@@ -223,6 +225,37 @@ namespace JiDingChanYeYuan.Application.Services.ReservationService
                 .ToList();
 
             return grouped;
+        }
+
+        /// <summary>
+        /// 取消预约
+        /// </summary>
+        /// <param name="reservationId">预约ID</param>
+        /// <param name="employeeId">员工ID</param>
+        /// <returns>异步任务，返回操作结果</returns>
+        public async Task<bool> CancelAsync(int reservationId, int employeeId)
+        {
+            var reservation = await _reservationRepository.GetByIdAsync(reservationId);
+            if (reservation == null)
+            {
+                throw new Exception("预约不存在");
+            }
+
+            if (reservation.EmployeeId != employeeId)
+            {
+                throw new Exception("无权取消他人的预约");
+            }
+
+            if (reservation.IsCanceled)
+            {
+                throw new Exception("该预约已取消");
+            }
+
+            // 更新状态
+            reservation.Cancel();
+            
+            await _reservationRepository.UpdateAsync(reservation);
+            return await _reservationRepository.SaveChangesAsync();
         }
 
     }

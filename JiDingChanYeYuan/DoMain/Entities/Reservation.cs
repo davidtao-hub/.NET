@@ -83,6 +83,22 @@ namespace JiDingChanYeYuan.DoMain.Entities
         /// </summary>
         public DateTime? LastUpdatedAt { get; private set; }
 
+        /// <summary>
+        /// 取消预约
+        /// </summary>
+        /// <param name="reason">取消原因</param>
+        public void Cancel(string reason = "用户主动取消")
+        {
+            if (IsCanceled) return;
+
+            if (ReservationDate.Date < DateTime.Today)
+                throw new Exception("已过期的预约不能取消");
+
+            IsCanceled = true;
+            CancelReason = reason;
+            CanceledAt = DateTime.Now;
+            LastUpdatedAt = DateTime.Now;
+        }
 
         // 新增：无参构造函数（EF Core 识别）
         private Reservation()
@@ -117,22 +133,6 @@ namespace JiDingChanYeYuan.DoMain.Entities
         }
 
 
-        /// <summary>
-        /// 取消预约
-        /// </summary>
-        public void Cancel(string reason)
-        {
-            if (IsCanceled == false)
-                throw new Exception("预约已取消，不可重复操作");
-
-            if (ReservationDate.Date < DateTime.Today)
-                throw new Exception("已过期的预约不能取消");
-
-            IsCanceled = false;
-            CancelReason = reason;
-            CanceledAt = DateTime.Now;
-            LastUpdatedAt = DateTime.Now;
-        }
 
 
         /// <summary>

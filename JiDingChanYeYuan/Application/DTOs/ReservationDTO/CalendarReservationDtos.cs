@@ -18,6 +18,8 @@ namespace JiDingChanYeYuan.Application.DTOs.ReservationDTO
 
     public class CalendarTimeSlotDto
     {
+        public int ReservationId { get; set; }
+        public int EmployeeId { get; set; }
         public string TimeSlot { get; set; }
         public string UserName { get; set; }
     }
